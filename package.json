@@ -1,0 +1,74 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "poweron-loe",
+  "title": "Lviv Power Outages",
+  "description": "Hourly power outage schedule from Lvivoblenergo (poweron.loe.lviv.ua)",
+  "icon": "extension-icon.png",
+  "author": "vitalibo",
+  "categories": [
+    "News",
+    "Productivity"
+  ],
+  "license": "MIT",
+  "preferences": [
+    {
+      "name": "group",
+      "title": "Outage Group",
+      "description": "Your group (черга) in the Lvivoblenergo schedule",
+      "type": "dropdown",
+      "required": true,
+      "default": "1.1",
+      "data": [
+        { "title": "1.1", "value": "1.1" },
+        { "title": "1.2", "value": "1.2" },
+        { "title": "2.1", "value": "2.1" },
+        { "title": "2.2", "value": "2.2" },
+        { "title": "3.1", "value": "3.1" },
+        { "title": "3.2", "value": "3.2" },
+        { "title": "4.1", "value": "4.1" },
+        { "title": "4.2", "value": "4.2" },
+        { "title": "5.1", "value": "5.1" },
+        { "title": "5.2", "value": "5.2" },
+        { "title": "6.1", "value": "6.1" },
+        { "title": "6.2", "value": "6.2" }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "name": "schedule",
+      "title": "Power Outage Schedule",
+      "description": "Show today's and tomorrow's outage schedule for all groups",
+      "mode": "view"
+    }
+  ],
+  "widgets": [
+    {
+      "name": "outage-status",
+      "title": "Power Outage",
+      "description": "Countdown to the next power outage or restoration for your group",
+      "interval": "15m"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.16.2",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "test": "vitest run",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
