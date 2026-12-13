@@ -43,6 +43,12 @@
       "mode": "view"
     },
     {
+      "name": "schedule-image",
+      "title": "Power Outage Image",
+      "description": "Show Lvivoblenergo's own schedule picture for today and tomorrow",
+      "mode": "view"
+    },
+    {
       "name": "find-group",
       "title": "Find My Group",
       "description": "Find your outage group by address and use it in the widget",
