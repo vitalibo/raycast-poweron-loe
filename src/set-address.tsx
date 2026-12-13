@@ -11,7 +11,7 @@ import {
 } from "@raycast/api";
 import { useCachedPromise, usePromise } from "@raycast/utils";
 import { useEffect, useState } from "react";
-import { accidentsForBuilding, fetchStreetAccidents } from "./lib/accidents";
+import { accidentKind, accidentsForBuilding, fetchStreetAccidents } from "./lib/accidents";
 import { fetchBuildings, fetchCities, fetchOtgs, fetchStreets, type Place } from "./lib/address";
 import { BY_ADDRESS, loadSavedGroup, saveGroup } from "./lib/group";
 import { formatKyivTime } from "./lib/time";
@@ -111,7 +111,10 @@ export default function SetAddress() {
       : mine.length === 0
         ? "Зараз відключень немає"
         : mine
-            .map((a) => `з ${formatKyivTime(a.start)}${a.plannedEnd ? ` до ~${formatKyivTime(a.plannedEnd)}` : ""}`)
+            .map(
+              (a) =>
+                `${accidentKind(a).label} з ${formatKyivTime(a.start)}${a.plannedEnd ? ` до ~${formatKyivTime(a.plannedEnd)}` : ""}`,
+            )
             .join("; ");
 
   async function submit() {

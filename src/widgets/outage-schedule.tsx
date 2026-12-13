@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Color, Icon, LaunchType, Widget, getPreferenceValues, launchCommand } from "@raycast/api";
 import type { ReactElement } from "react";
 import { SITE_URL } from "../lib/api";
-import { accidentsForBuilding, type Accident } from "../lib/accidents";
+import { accidentKind, accidentsForBuilding, type Accident } from "../lib/accidents";
 import { useNow, useWidgetAccidents, useWidgetSchedules, useWidgetSelection } from "../lib/hooks";
 import { formatCountdown, formatDuration, formatKyivTime, kyivDate, nextMinute } from "../lib/time";
 import { dayColumns, getStatus, nextChange, nextColumnsChange, type DayEntry } from "../lib/timeline";
@@ -17,6 +17,9 @@ const STATE_STYLE = {
   next: { icon: Icon.Circle, color: Color.Orange, note: undefined },
 } as const;
 
+/** Emergencies in red; planned work and switching in orange. */
+const accidentColor = (a: Accident) => (accidentKind(a).emergency ? Color.Red : Color.Orange);
+
 /** A schedule entry, or an emergency outage at my building listed alongside the schedule's. */
 type Entry = DayEntry | ({ kind: "accident" } & Accident);
 
@@ -24,7 +27,7 @@ const startOf = (e: Entry) => (e.kind === "note" ? Infinity : e.start.getTime())
 
 function accidentTooltip(a: Accident): string {
   return [
-    `Аварійне відключення з ${formatKyivTime(a.start)}`,
+    `${accidentKind(a).label} з ${formatKyivTime(a.start)}`,
     a.plannedEnd && `орієнтовно до ${formatKyivTime(a.plannedEnd)}`,
     a.comment,
   ]
@@ -46,8 +49,8 @@ function entryItem(e: Entry, id: string, group: string, actions: ReactElement): 
         key={id}
         id={id}
         title={`${formatKyivTime(e.start)}${until}`}
-        icon={{ value: { source: Icon.Warning, tintColor: Color.Red }, tooltip }}
-        accessories={[{ text: { value: length, color: Color.Red }, tooltip }]}
+        icon={{ value: { source: Icon.Warning, tintColor: accidentColor(e) }, tooltip }}
+        accessories={[{ text: { value: length, color: accidentColor(e) }, tooltip }]}
         actions={actions}
       />
     );
@@ -139,9 +142,9 @@ export default function OutageSchedule() {
               accident.plannedEnd && accident.plannedEnd > now
                 ? formatCountdown(accident.plannedEnd.getTime() - now.getTime())
                 : "аварія",
-            color: Color.Red,
+            color: accidentColor(accident),
           },
-          icon: { source: Icon.Warning, tintColor: Color.Red },
+          icon: { source: Icon.Warning, tintColor: accidentColor(accident) },
           tooltip: accidentTooltip(accident),
         },
       ]

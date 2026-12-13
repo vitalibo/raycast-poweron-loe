@@ -9,6 +9,7 @@ interface AccidentRecord {
   datePlanIn?: string | null;
   buildingNames?: string | null;
   typeOff?: number | null;
+  switchSubReason?: number | null;
   koment?: string | null;
   street?: { name?: string } | null;
 }
@@ -20,7 +21,40 @@ export interface Accident {
   street?: string;
   buildings: string[];
   typeOff?: number;
+  switchSubReason?: number;
   comment?: string;
+}
+
+export interface AccidentKind {
+  /** As poweron.loe.lviv.ua words it, e.g. "Аварійне вимкнення". */
+  label: string;
+  /** Emergencies are shown in red; planned work and switching in orange. */
+  emergency: boolean;
+  /** Already on the card as the hourly schedule, so not listed again. */
+  isHourlySchedule: boolean;
+}
+
+/** How the site labels an outage: by `switchSubReason` when it's set, otherwise by `typeOff`. */
+export function accidentKind(a: Pick<Accident, "typeOff" | "switchSubReason">): AccidentKind {
+  switch (a.switchSubReason ?? 0) {
+    case 1:
+      return { label: "Графік аварійних відключень", emergency: true, isHourlySchedule: false };
+    case 2:
+      return { label: "Графік погодинних відключень", emergency: false, isHourlySchedule: true };
+    case 3:
+      return { label: "Спеціальний графік аварійних відключень", emergency: true, isHourlySchedule: false };
+  }
+  switch (a.typeOff) {
+    case 0:
+      return { label: "Планове вимкнення", emergency: false, isHourlySchedule: false };
+    case 2:
+      return { label: "Оперативні перемикання", emergency: false, isHourlySchedule: false };
+    case 30:
+      return { label: "Можливе аварійне вимкнення", emergency: true, isHourlySchedule: false };
+    default:
+      // 1, and anything the site doesn't know yet, read as an emergency to be safe.
+      return { label: "Аварійне вимкнення", emergency: true, isHourlySchedule: false };
+  }
 }
 
 /** "35-А", "35 а", "35а" all name the same building. */
@@ -41,7 +75,9 @@ export function toAccidents(records: AccidentRecord[]): Accident[] {
       .split(/[,;]/)
       .map((b) => b.trim())
       .filter(Boolean);
-    const key = [r.street?.name, buildings.join(","), r.dateEvent, r.datePlanIn, r.typeOff].join("|");
+    const key = [r.street?.name, buildings.join(","), r.dateEvent, r.datePlanIn, r.typeOff, r.switchSubReason].join(
+      "|",
+    );
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({
@@ -50,16 +86,24 @@ export function toAccidents(records: AccidentRecord[]): Accident[] {
       street: r.street?.name ?? undefined,
       buildings,
       typeOff: r.typeOff ?? undefined,
+      switchSubReason: r.switchSubReason ?? undefined,
       comment: r.koment?.trim() || undefined,
     });
   }
   return out;
 }
 
-/** Accidents that cover the building; one without a building list covers the whole street. */
+/**
+ * Outages that cover the building, beyond the hourly schedule (already on the card). One without a building list
+ * covers the whole street.
+ */
 export function accidentsForBuilding(accidents: Accident[], building: string): Accident[] {
   const mine = normalizeBuilding(building);
-  return accidents.filter((a) => a.buildings.length === 0 || a.buildings.some((b) => normalizeBuilding(b) === mine));
+  return accidents.filter(
+    (a) =>
+      !accidentKind(a).isHourlySchedule &&
+      (a.buildings.length === 0 || a.buildings.some((b) => normalizeBuilding(b) === mine)),
+  );
 }
 
 export async function fetchStreetAccidents(otgId: number, cityId: number, streetId: number): Promise<Accident[]> {
