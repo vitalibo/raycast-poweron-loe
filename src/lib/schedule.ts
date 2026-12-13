@@ -1,5 +1,5 @@
 /**
- * Parsing of the textual schedule published by Lvivoblenergo in `rawHtml`, e.g.:
+ * Parsing of the textual schedule published by LOE in `rawHtml`, e.g.:
  *
  *   Графік погодинних відключень на 14.12.2026
  *   Інформація станом на 20:41 13.12.2026
