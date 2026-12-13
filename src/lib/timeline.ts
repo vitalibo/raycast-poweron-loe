@@ -1,5 +1,5 @@
 import type { DaySchedule, GroupId } from "./schedule";
-import { kyivDate, kyivToDate } from "./time";
+import { addDays, kyivDate, kyivToDate } from "./time";
 
 export interface Outage {
   start: Date;
@@ -50,6 +50,44 @@ export function getStatus(days: DaySchedule[], group: GroupId, now: Date): Power
   const current = outages.find((o) => o.start.getTime() <= t && t < o.end.getTime());
   const nextOutage = outages.find((o) => o.start.getTime() > t);
   return current ? { state: "off", current, nextOutage } : { state: "on", nextOutage };
+}
+
+export type DayEntry =
+  | { kind: "outage"; start: Date; end: Date; state: "past" | "now" | "next" }
+  /** A line in place of outages: no outages, not published yet, or text we couldn't parse. */
+  | { kind: "note"; text: string };
+
+export interface DayColumn {
+  /** "YYYY-MM-DD" (Kyiv). */
+  date: string;
+  entries: DayEntry[];
+}
+
+/** Today's and tomorrow's outages of a group, each day as it's published (not merged across midnight). */
+export function dayColumns(days: DaySchedule[], group: GroupId, now: Date): DayColumn[] {
+  const today = kyivDate(now);
+  return [today, addDays(today, 1)].map((date) => {
+    const g = days.find((d) => d.date === date)?.groups[group];
+    if (!g) return { date, entries: [{ kind: "note", text: "Графік ще не опубліковано" }] };
+    if (g.kind === "on") return { date, entries: [{ kind: "note", text: "Відключень немає" }] };
+    if (g.kind === "unknown") return { date, entries: [{ kind: "note", text: g.text }] };
+    return {
+      date,
+      entries: g.ranges.map((r) => {
+        const start = kyivToDate(date, r.from);
+        const end = kyivToDate(date, r.to <= r.from ? "24:00" : r.to);
+        const state = end <= now ? "past" : start <= now ? "now" : "next";
+        return { kind: "outage", start, end, state };
+      }),
+    };
+  });
+}
+
+/** When the columns next change: an outage starts or ends, or midnight shifts the days. */
+export function nextColumnsChange(columns: DayColumn[], now: Date): Date {
+  const times = columns.flatMap((c) => c.entries.flatMap((e) => (e.kind === "outage" ? [e.start, e.end] : [])));
+  times.push(kyivToDate(columns[0].date, "24:00"));
+  return times.filter((t) => t > now).sort((a, b) => a.getTime() - b.getTime())[0];
 }
 
 /** The next instant at which the status changes, to re-render a visible widget. */

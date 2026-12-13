@@ -1,28 +1,14 @@
 import { Action, ActionPanel, Color, Widget, getPreferenceValues } from "@raycast/api";
-import { useCachedPromise } from "@raycast/utils";
-import { useEffect, useState } from "react";
-import { SITE_URL, fetchSchedules } from "../lib/api";
+import { SITE_URL } from "../lib/api";
+import { useNow, useWidgetSchedules } from "../lib/hooks";
 import { formatKyivTime, kyivDate } from "../lib/time";
 import { getStatus, nextChange } from "../lib/timeline";
 
 export default function OutageStatus() {
   const { group } = getPreferenceValues<Preferences.Widgets.OutageStatus>();
-  const { data, isLoading, error } = useCachedPromise(fetchSchedules, [], {
-    keepPreviousData: true,
-    // The default failure toast isn't allowed during a widget run.
-    onError: () => undefined,
-  });
-
-  const [now, setNow] = useState(() => new Date());
+  const { data, isLoading, error } = useWidgetSchedules();
+  const now = useNow((n) => (data ? nextChange(getStatus(data, group, n)) : undefined));
   const status = data ? getStatus(data, group, now) : undefined;
-  const changeAt = status ? nextChange(status) : undefined;
-
-  // A visible card keeps running: re-render when the status flips.
-  useEffect(() => {
-    if (!changeAt) return;
-    const timer = setTimeout(() => setNow(new Date()), Math.max(0, changeAt.getTime() - Date.now()) + 1000);
-    return () => clearTimeout(timer);
-  }, [changeAt?.getTime()]);
 
   const today = data?.find((d) => d.date === kyivDate(now));
   const actions = (

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/menus-2026-12-13.json";
 import { extractSchedules } from "../src/lib/api";
 import type { DaySchedule } from "../src/lib/schedule";
-import { kyivDate, kyivToDate } from "../src/lib/time";
-import { getStatus, outagesForGroup } from "../src/lib/timeline";
+import { addDays, formatDuration, formatWeekdayDate, kyivDate, kyivToDate } from "../src/lib/time";
+import { dayColumns, getStatus, nextColumnsChange, outagesForGroup } from "../src/lib/timeline";
 
 const days = extractSchedules(fixture);
 const at = (date: string, time: string) => kyivToDate(date, time);
@@ -49,6 +49,41 @@ describe("getStatus for group 2.2 on 14.12.2026", () => {
 
   it("is unknown when there's no schedule for today", () => {
     expect(getStatus(days, "2.2", at("2026-12-16", "10:00"))).toEqual({ state: "unknown" });
+  });
+});
+
+describe("dayColumns", () => {
+  it("before tomorrow's outages: today has none, tomorrow lists both", () => {
+    const [today, tomorrow] = dayColumns(days, "2.2", at("2026-12-13", "23:00"));
+    expect(today).toEqual({ date: "2026-12-13", entries: [{ kind: "note", text: "Відключень немає" }] });
+    expect(tomorrow.date).toBe("2026-12-14");
+    expect(tomorrow.entries.map((e) => e.kind === "outage" && e.state)).toEqual(["next", "next"]);
+  });
+
+  it("marks past, ongoing and upcoming outages; tomorrow not published yet", () => {
+    const [today, tomorrow] = dayColumns(days, "2.2", at("2026-12-14", "19:00"));
+    expect(today.entries.map((e) => e.kind === "outage" && e.state)).toEqual(["past", "now"]);
+    expect(tomorrow.entries).toEqual([{ kind: "note", text: "Графік ще не опубліковано" }]);
+  });
+
+  it("next change is the next outage boundary, or midnight", () => {
+    const n = at("2026-12-14", "09:00");
+    expect(nextColumnsChange(dayColumns(days, "2.2", n), n)).toEqual(at("2026-12-14", "11:30"));
+    const late = at("2026-12-14", "21:00");
+    expect(nextColumnsChange(dayColumns(days, "2.2", late), late)).toEqual(at("2026-12-15", "00:00"));
+  });
+});
+
+describe("formatDuration / formatWeekdayDate / addDays", () => {
+  it("formats weekday dates and crosses year ends", () => {
+    expect(formatWeekdayDate("2026-12-14")).toBe("пн 14.12");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("formats hours and minutes", () => {
+    expect(formatDuration(3.5 * 3600_000)).toBe("3 год 30 хв");
+    expect(formatDuration(2 * 3600_000)).toBe("2 год");
+    expect(formatDuration(30 * 60_000)).toBe("30 хв");
   });
 });
 

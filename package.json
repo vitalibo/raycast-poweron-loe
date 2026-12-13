@@ -48,6 +48,12 @@
       "title": "Power Outage",
       "description": "Countdown to the next power outage or restoration for your group",
       "interval": "15m"
+    },
+    {
+      "name": "outage-schedule",
+      "title": "Power Outage Schedule",
+      "description": "Upcoming power outages for your group, day by day like a calendar",
+      "interval": "15m"
     }
   ],
   "dependencies": {
