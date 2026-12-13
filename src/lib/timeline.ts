@@ -54,7 +54,7 @@ export function getStatus(days: DaySchedule[], group: GroupId, now: Date): Power
 
 export type DayEntry =
   | { kind: "outage"; start: Date; end: Date; state: "past" | "now" | "next" }
-  /** A line in place of outages: no outages, not published yet, or text we couldn't parse. */
+  /** The group's line, which we couldn't parse, shown as is. */
   | { kind: "note"; text: string };
 
 export interface DayColumn {
@@ -63,30 +63,30 @@ export interface DayColumn {
   entries: DayEntry[];
 }
 
-/** Today's and tomorrow's outages of a group, each day as it's published (not merged across midnight). */
+/**
+ * Today's and tomorrow's outages of a group, each day as it's published (not merged across midnight).
+ * A day without outages, or not published yet, has no entries.
+ */
 export function dayColumns(days: DaySchedule[], group: GroupId, now: Date): DayColumn[] {
   const today = kyivDate(now);
-  return [today, addDays(today, 1)].map((date) => {
+  return [today, addDays(today, 1)].map((date): DayColumn => {
     const g = days.find((d) => d.date === date)?.groups[group];
-    if (!g) return { date, entries: [{ kind: "note", text: "Графік ще не опубліковано" }] };
-    if (g.kind === "on") return { date, entries: [{ kind: "note", text: "Відключень немає" }] };
+    if (!g || g.kind === "on") return { date, entries: [] };
     if (g.kind === "unknown") return { date, entries: [{ kind: "note", text: g.text }] };
-    return {
-      date,
-      entries: g.ranges.map((r) => {
-        const start = kyivToDate(date, r.from);
-        const end = kyivToDate(date, r.to <= r.from ? "24:00" : r.to);
-        const state = end <= now ? "past" : start <= now ? "now" : "next";
-        return { kind: "outage", start, end, state };
-      }),
-    };
+    const entries = g.ranges.map((r): DayEntry => {
+      const start = kyivToDate(date, r.from);
+      const end = kyivToDate(date, r.to <= r.from ? "24:00" : r.to);
+      const state = end <= now ? "past" : start <= now ? "now" : "next";
+      return { kind: "outage", start, end, state };
+    });
+    return { date, entries };
   });
 }
 
 /** When the columns next change: an outage starts or ends, or midnight shifts the days. */
 export function nextColumnsChange(columns: DayColumn[], now: Date): Date {
   const times = columns.flatMap((c) => c.entries.flatMap((e) => (e.kind === "outage" ? [e.start, e.end] : [])));
-  times.push(kyivToDate(columns[0].date, "24:00"));
+  times.push(kyivToDate(kyivDate(now), "24:00"));
   return times.filter((t) => t > now).sort((a, b) => a.getTime() - b.getTime())[0];
 }
 

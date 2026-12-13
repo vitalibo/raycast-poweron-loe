@@ -2,7 +2,7 @@ import { Action, ActionPanel, Color, Icon, Widget, getPreferenceValues } from "@
 import type { ReactElement } from "react";
 import { SITE_URL } from "../lib/api";
 import { useNow, useWidgetSchedules } from "../lib/hooks";
-import { formatDuration, formatKyivTime, formatWeekdayDate } from "../lib/time";
+import { formatDuration, formatKyivTime, formatWeekdayDate, kyivDate } from "../lib/time";
 import { dayColumns, nextColumnsChange, type DayEntry } from "../lib/timeline";
 
 /** `rows` lays items out in columns of three, so each day is padded to fill whole columns. */
@@ -57,12 +57,13 @@ export default function OutageSchedule() {
     );
   }
 
+  const today = kyivDate(now);
   const items = dayColumns(data, group, now).flatMap((col, i) => {
     const rows = [
       <Widget.List.Item
         key={col.date}
         id={col.date}
-        title={i === 0 ? "Сьогодні" : "Завтра"}
+        title={col.date === today ? "Сьогодні" : "Завтра"}
         subtitle={formatWeekdayDate(col.date)}
         icon={Icon.Calendar}
         accessories={i === 0 ? [{ text: `група ${group}` }] : []}

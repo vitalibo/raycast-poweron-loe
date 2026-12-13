@@ -53,17 +53,25 @@ describe("getStatus for group 2.2 on 14.12.2026", () => {
 });
 
 describe("dayColumns", () => {
-  it("before tomorrow's outages: today has none, tomorrow lists both", () => {
+  it("a day without outages is an empty column; tomorrow lists both", () => {
     const [today, tomorrow] = dayColumns(days, "2.2", at("2026-12-13", "23:00"));
-    expect(today).toEqual({ date: "2026-12-13", entries: [{ kind: "note", text: "Відключень немає" }] });
+    expect(today).toEqual({ date: "2026-12-13", entries: [] });
     expect(tomorrow.date).toBe("2026-12-14");
     expect(tomorrow.entries.map((e) => e.kind === "outage" && e.state)).toEqual(["next", "next"]);
   });
 
-  it("marks past, ongoing and upcoming outages; tomorrow not published yet", () => {
+  it("marks past and ongoing outages; an unpublished tomorrow is empty", () => {
     const [today, tomorrow] = dayColumns(days, "2.2", at("2026-12-14", "19:00"));
     expect(today.entries.map((e) => e.kind === "outage" && e.state)).toEqual(["past", "now"]);
-    expect(tomorrow.entries).toEqual([{ kind: "note", text: "Графік ще не опубліковано" }]);
+    expect(tomorrow).toEqual({ date: "2026-12-15", entries: [] });
+  });
+
+  it("keeps an unparsed line as a note", () => {
+    const odd: DaySchedule[] = [{ date: "2026-12-14", groups: { "1.1": { kind: "unknown", text: "Можливі відключення" } } }];
+    expect(dayColumns(odd, "1.1", at("2026-12-14", "10:00"))).toEqual([
+      { date: "2026-12-14", entries: [{ kind: "note", text: "Можливі відключення" }] },
+      { date: "2026-12-15", entries: [] },
+    ]);
   });
 
   it("next change is the next outage boundary, or midnight", () => {
