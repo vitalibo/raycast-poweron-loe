@@ -85,7 +85,7 @@ export default function OutageSchedule() {
         id={col.date}
         title={col.date === today ? "Сьогодні" : "Завтра"}
         icon={Icon.Calendar}
-        accessories={i === 0 ? [{ text: `група ${group}` }, ...countdown] : []}
+        accessories={i === 0 ? countdown : []}
         actions={actions}
       />,
       ...col.entries.map((e, j) => entryItem(e, `${col.date}-${j}`, actions)),
