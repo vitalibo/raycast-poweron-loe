@@ -49,18 +49,16 @@ export interface ChartOptions {
   dark?: boolean;
 }
 
-const LIGHT = { text: "#2B2B2B", muted: "#8A8F98", grid: "#D5D9E0", off: "#8FA3E8", mine: "#FFF3C4", now: "#E5484D" };
-const DARK = { text: "#ECECEC", muted: "#8A8F98", grid: "#3E434B", off: "#5E78D6", mine: "#4A4224", now: "#FF6369" };
+const LIGHT = { text: "#2B2B2B", muted: "#8A8F98", grid: "#D5D9E0", off: "#EF6A6A", mine: "#FFF3C4", now: "#2B2B2B" };
+const DARK = { text: "#ECECEC", muted: "#8A8F98", grid: "#3E434B", off: "#D9484D", mine: "#4A4224", now: "#ECECEC" };
 
 const LABEL_W = 48;
 const HOUR_W = 26;
-const TOTAL_W = 48;
 const HEADER_H = 22;
-const ROW_H = 22;
-export const CHART_WIDTH = LABEL_W + 24 * HOUR_W + TOTAL_W;
+const ROW_H = 20;
+export const CHART_WIDTH = LABEL_W + 24 * HOUR_W;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const hours = (h: number) => `${String(h).replace(".", ",")} год`;
 
 export function renderChartSvg(day: DaySchedule, { myGroup, nowMinutes, dark }: ChartOptions = {}): string {
   const c = dark ? DARK : LIGHT;
@@ -75,20 +73,19 @@ export function renderChartSvg(day: DaySchedule, { myGroup, nowMinutes, dark }: 
     const x = x0 + h * HOUR_W + HOUR_W / 2;
     out.push(`<text x="${x}" y="15" text-anchor="middle" fill="${c.muted}">${String(h).padStart(2, "0")}</text>`);
   }
-  out.push(`<text x="${x0 + 24 * HOUR_W + TOTAL_W / 2}" y="15" text-anchor="middle" fill="${c.muted}">год</text>`);
 
   groups.forEach((id, row) => {
     const y = HEADER_H + row * ROW_H;
     const mine = id === myGroup;
     if (mine) out.push(`<rect x="0" y="${y}" width="${CHART_WIDTH}" height="${ROW_H}" fill="${c.mine}"/>`);
     const weight = mine ? ` font-weight="700"` : "";
-    out.push(`<text x="8" y="${y + 15}" fill="${c.text}"${weight}>${esc(id)}</text>`);
+    out.push(`<text x="8" y="${y + 14}" fill="${c.text}"${weight}>${esc(id)}</text>`);
 
     const slots = offSlots(day.groups[id]);
     if (!slots) {
       const g = day.groups[id];
       const text = g.kind === "unknown" ? g.text : "?";
-      out.push(`<text x="${x0 + 6}" y="${y + 15}" fill="${c.muted}">${esc(text.slice(0, 90))}</text>`);
+      out.push(`<text x="${x0 + 6}" y="${y + 14}" fill="${c.muted}">${esc(text.slice(0, 90))}</text>`);
       return;
     }
     for (const [from, to] of offRuns(slots)) {
@@ -96,10 +93,6 @@ export function renderChartSvg(day: DaySchedule, { myGroup, nowMinutes, dark }: 
         `<rect x="${x0 + from * slotW}" y="${y + 3}" width="${(to - from) * slotW}" height="${ROW_H - 6}" rx="3" fill="${c.off}"/>`,
       );
     }
-    const total = slots.filter(Boolean).length / 2;
-    out.push(
-      `<text x="${x0 + 24 * HOUR_W + TOTAL_W / 2}" y="${y + 15}" text-anchor="middle" fill="${total ? c.text : c.muted}"${weight}>${total ? hours(total) : "—"}</text>`,
-    );
   });
 
   // Grid: hour lines over the whole body, row lines across.

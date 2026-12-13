@@ -21,19 +21,23 @@ describe("renderChartSvg", () => {
     for (const g of ["1.1", "3.2", "6.2"]) expect(svg).toContain(`>${g}</text>`);
   });
 
-  it("draws each outage as one bar on the half-hour grid", () => {
-    // 2.2 is the 4th row: 08:00–11:30 and 18:30–20:00. Label 48px, 13px per half hour.
-    const row = rects(svg, "#8FA3E8").filter((r) => r.y === 22 + 3 * 22 + 3);
+  it("fits the width of a Raycast detail view", () => {
+    expect(CHART_WIDTH).toBe(48 + 24 * 26);
+    expect(CHART_WIDTH).toBeLessThanOrEqual(700);
+  });
+
+  it("draws each outage as one red bar on the half-hour grid", () => {
+    // 2.2 is the 4th row: 08:00–11:30 and 18:30–20:00. Label 48px, 13px per half hour, rows 20px under a 22px header.
+    const row = rects(svg, "#EF6A6A").filter((r) => r.y === 22 + 3 * 20 + 3);
     expect(row).toEqual([
-      { x: 48 + 16 * 13, y: 91, w: 7 * 13 },
-      { x: 48 + 37 * 13, y: 91, w: 3 * 13 },
+      { x: 48 + 16 * 13, y: 85, w: 7 * 13 },
+      { x: 48 + 37 * 13, y: 85, w: 3 * 13 },
     ]);
   });
 
-  it("highlights my group and totals its hours", () => {
-    expect(rects(svg, "#FFF3C4")).toEqual([{ x: 0, y: 22 + 3 * 22, w: CHART_WIDTH }]);
-    expect(svg).toContain(`font-weight="700">5 год</text>`);
-    expect(svg).toContain(">3,5 год</text>");
+  it("highlights my group's row and label", () => {
+    expect(rects(svg, "#FFF3C4")).toEqual([{ x: 0, y: 22 + 3 * 20, w: CHART_WIDTH }]);
+    expect(svg).toContain(`font-weight="700">2.2</text>`);
   });
 
   it("draws a now line only when asked, and dark colours on request", () => {
@@ -43,10 +47,8 @@ describe("renderChartSvg", () => {
     expect(now).toContain("#ECECEC");
   });
 
-  it("shows a day without outages with no bars and dashes for totals", () => {
-    const empty = renderChartSvg(today);
-    expect(rects(empty, "#8FA3E8")).toEqual([]);
-    expect(empty).toContain(">—</text>");
+  it("shows a day without outages with no bars", () => {
+    expect(rects(renderChartSvg(today), "#EF6A6A")).toEqual([]);
   });
 
   it("escapes an unparsed line", () => {
