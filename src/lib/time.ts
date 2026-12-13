@@ -80,17 +80,6 @@ export function nextMinute(at: Date): Date {
   return new Date(Math.floor(at.getTime() / 60_000) * 60_000 + 60_000);
 }
 
-/** Minutes since Kyiv midnight. */
-export function kyivMinutes(at: Date): number {
-  const [h, m] = formatKyivTime(at).split(":").map(Number);
-  return h * 60 + m;
-}
-
-/** "YYYY-MM-DDTHH:MM" → "HH:MM DD.MM". */
-export function formatUpdatedAt(updatedAt: string): string {
-  return `${updatedAt.slice(11, 16)} ${formatShortDate(updatedAt.slice(0, 10))}`;
-}
-
 /** "YYYY-MM-DD" → "DD.MM". */
 export function formatShortDate(date: string): string {
   const [, m, d] = date.split("-");
