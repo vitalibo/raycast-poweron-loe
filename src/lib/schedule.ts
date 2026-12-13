@@ -86,7 +86,3 @@ export function parseSchedule(html: string, imageUrl?: string): DaySchedule | nu
   }
   return schedule;
 }
-
-export function formatRanges(ranges: TimeRange[]): string {
-  return ranges.map((r) => `${r.from}–${r.to}`).join(", ");
-}

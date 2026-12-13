@@ -1,19 +1,31 @@
-import { Action, ActionPanel, Color, Icon, Keyboard, List, getPreferenceValues } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Detail,
+  Icon,
+  Keyboard,
+  LaunchType,
+  environment,
+  getPreferenceValues,
+  launchCommand,
+} from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { SITE_URL, fetchSchedules } from "./lib/api";
+import { chartMarkdown } from "./lib/grid";
 import { resolveGroup } from "./lib/group";
-import { formatRanges, type GroupSchedule } from "./lib/schedule";
-import { formatShortDate } from "./lib/time";
+import type { DaySchedule } from "./lib/schedule";
+import { formatUpdatedAt, formatWeekdayDate, kyivDate, kyivMinutes } from "./lib/time";
 
-function describe(g: GroupSchedule): { subtitle: string; icon: List.Item.Props["icon"] } {
-  switch (g.kind) {
-    case "on":
-      return { subtitle: "Світло є", icon: { source: Icon.LightBulb, tintColor: Color.Green } };
-    case "off":
-      return { subtitle: formatRanges(g.ranges), icon: { source: Icon.LightBulbOff, tintColor: Color.Red } };
-    default:
-      return { subtitle: g.text, icon: { source: Icon.QuestionMark, tintColor: Color.SecondaryText } };
-  }
+function daySection(day: DaySchedule, today: string, now: Date, myGroup?: string): string {
+  const isToday = day.date === today;
+  const title = `${isToday ? "Сьогодні" : "Завтра"}, ${formatWeekdayDate(day.date)}`;
+  const updated = day.updatedAt ? ` · оновлено ${formatUpdatedAt(day.updatedAt)}` : "";
+  const chart = chartMarkdown(day, {
+    myGroup,
+    nowMinutes: isToday ? kyivMinutes(now) : undefined,
+    dark: environment.appearance === "dark",
+  });
+  return `### ${title}${updated}\n\n${chart}`;
 }
 
 export default function Schedule() {
@@ -21,46 +33,47 @@ export default function Schedule() {
   const { data: myGroup, isLoading: groupLoading } = useCachedPromise(resolveGroup, [preference]);
   const { data, isLoading, revalidate } = useCachedPromise(fetchSchedules, [], { keepPreviousData: true });
 
+  const now = new Date();
+  const today = kyivDate(now);
+  const days = (data ?? []).filter((d) => d.date >= today);
+  const legend = "Синім — світла немає · жовтим рядком — моя група · червона лінія — зараз";
+  const markdown =
+    days.length > 0
+      ? [...days.map((d) => daySection(d, today, now, myGroup)), legend].join("\n\n")
+      : isLoading
+        ? ""
+        : "Графік ще не опубліковано.";
+
   return (
-    <List isLoading={isLoading || groupLoading} searchBarPlaceholder="Фільтр за групою">
-      {data?.length === 0 && <List.EmptyView title="Графік ще не опубліковано" />}
-      {data?.map((day) => {
-        // Put the user's group first.
-        const groups = Object.keys(day.groups).sort((a, b) =>
-          a === myGroup ? -1 : b === myGroup ? 1 : a.localeCompare(b, undefined, { numeric: true }),
-        );
-        const updated = day.updatedAt ? `оновлено ${day.updatedAt.slice(11)} ${formatShortDate(day.updatedAt)}` : "";
-        return (
-          <List.Section key={day.date} title={`Графік на ${formatShortDate(day.date)}`} subtitle={updated}>
-            {groups.map((id) => {
-              const { subtitle, icon } = describe(day.groups[id]);
-              return (
-                <List.Item
-                  key={`${day.date}-${id}`}
-                  title={`Група ${id}`}
-                  subtitle={subtitle}
-                  icon={icon}
-                  keywords={[id]}
-                  accessories={id === myGroup ? [{ tag: { value: "Моя група", color: Color.Blue } }] : []}
-                  actions={
-                    <ActionPanel>
-                      {day.imageUrl && <Action.OpenInBrowser title="Open Schedule Image" url={day.imageUrl} />}
-                      <Action.OpenInBrowser title="Open Poweron.loe.lviv.ua" url={SITE_URL} />
-                      <Action.CopyToClipboard title="Copy Schedule" content={`Група ${id}: ${subtitle}`} />
-                      <Action
-                        title="Refresh"
-                        icon={Icon.ArrowClockwise}
-                        shortcut={Keyboard.Shortcut.Common.Refresh}
-                        onAction={revalidate}
-                      />
-                    </ActionPanel>
-                  }
-                />
-              );
-            })}
-          </List.Section>
-        );
-      })}
-    </List>
+    <Detail
+      isLoading={isLoading || groupLoading}
+      navigationTitle="Графік погодинних відключень"
+      markdown={markdown}
+      actions={
+        <ActionPanel>
+          {days.map((d) =>
+            d.imageUrl ? (
+              <Action.OpenInBrowser
+                key={d.date}
+                title={`Open Schedule Image for ${d.date === today ? "Today" : "Tomorrow"}`}
+                url={d.imageUrl}
+              />
+            ) : null,
+          )}
+          <Action.OpenInBrowser title="Open Poweron.loe.lviv.ua" url={SITE_URL} />
+          <Action
+            title="Refresh"
+            icon={Icon.ArrowClockwise}
+            shortcut={Keyboard.Shortcut.Common.Refresh}
+            onAction={revalidate}
+          />
+          <Action
+            title="Find My Group"
+            icon={Icon.MagnifyingGlass}
+            onAction={() => launchCommand({ name: "find-group", type: LaunchType.UserInitiated })}
+          />
+        </ActionPanel>
+      }
+    />
   );
 }
