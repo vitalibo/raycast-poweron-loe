@@ -19,20 +19,18 @@ export function useDayTabs(schedules: DaySchedule[] | undefined) {
 
 export function DayTabActions({ tabs }: { tabs: ReturnType<typeof useDayTabs> }) {
   const { days, day, today, setTab } = tabs;
+  // With one day (e.g. after midnight, before tomorrow is published) there's nothing to switch to.
+  if (days.length < 2) return null;
   const label = (d: DaySchedule) => `Show ${d.date === today ? "Today" : "Tomorrow"}`;
-  const other = days.find((d) => d !== day);
+  const other = days.find((d) => d !== day)!;
+  const otherIndex = days.indexOf(other);
+  // Enter and its ⌘ shortcut both go to the other day; the shown one has no action.
   return (
-    <>
-      {other && <Action title={label(other)} icon={Icon.Calendar} onAction={() => setTab(days.indexOf(other))} />}
-      {days.map((d, i) => (
-        <Action
-          key={d.date}
-          title={label(d)}
-          icon={Icon.Calendar}
-          shortcut={{ modifiers: ["cmd"], key: i === 0 ? "1" : "2" }}
-          onAction={() => setTab(i)}
-        />
-      ))}
-    </>
+    <Action
+      title={label(other)}
+      icon={Icon.Calendar}
+      shortcut={{ modifiers: ["cmd"], key: otherIndex === 0 ? "1" : "2" }}
+      onAction={() => setTab(otherIndex)}
+    />
   );
 }

@@ -29,9 +29,8 @@ export default function ScheduleImage() {
       actions={
         <ActionPanel>
           <DayTabActions tabs={tabs} />
-          {day?.imageUrl && <Action.OpenInBrowser title="Open Image in Browser" url={day.imageUrl} />}
+          <Action.OpenInBrowser title="Open poweron.loe.lviv.ua" url={SITE_URL} />
           {day?.imageUrl && <Action.CopyToClipboard title="Copy Image URL" content={day.imageUrl} />}
-          <Action.OpenInBrowser title="Open Poweron.loe.lviv.ua" url={SITE_URL} />
           <Action
             title="Refresh"
             icon={Icon.ArrowClockwise}
