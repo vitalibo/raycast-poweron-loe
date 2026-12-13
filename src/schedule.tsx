@@ -24,8 +24,10 @@ function dayMarkdown(day: DaySchedule, today: string, now: Date, myGroup?: strin
     myGroup,
     nowMinutes: day.date === today ? kyivMinutes(now) : undefined,
     dark: environment.appearance === "dark",
+    // Markdown can't style or align text, so the update time is drawn into the chart.
+    footer: day.updatedAt ? `Оновлено ${formatUpdatedAt(day.updatedAt)}` : undefined,
   });
-  return day.updatedAt ? `${chart}\n\nОновлено ${formatUpdatedAt(day.updatedAt)}` : chart;
+  return chart;
 }
 
 export default function Schedule() {

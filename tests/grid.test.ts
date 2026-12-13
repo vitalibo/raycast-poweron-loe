@@ -26,9 +26,19 @@ describe("renderChartSvg", () => {
     expect(CHART_WIDTH).toBeLessThanOrEqual(700);
   });
 
-  it("draws each outage as one red bar on the half-hour grid", () => {
+  it("keeps the background transparent with contrasting grid lines", () => {
+    expect(svg).not.toMatch(/<rect width=/);
+    expect(svg).toContain('stroke="#9CA3AE"');
+    expect(renderChartSvg(tomorrow, { dark: true })).toContain('stroke="#6E7580"');
+  });
+
+  it("draws bars over the grid so they stay whole", () => {
+    expect(svg.lastIndexOf("<line")).toBeLessThan(svg.indexOf('fill="#7F97E6"'));
+  });
+
+  it("draws each outage as one blue bar on the half-hour grid", () => {
     // 2.2 is the 4th row: 08:00–11:30 and 18:30–20:00. Label 48px, 13px per half hour, rows 20px under a 22px header.
-    const row = rects(svg, "#EF6A6A").filter((r) => r.y === 22 + 3 * 20 + 3);
+    const row = rects(svg, "#7F97E6").filter((r) => r.y === 22 + 3 * 20 + 3);
     expect(row).toEqual([
       { x: 48 + 16 * 13, y: 85, w: 7 * 13 },
       { x: 48 + 37 * 13, y: 85, w: 3 * 13 },
@@ -44,11 +54,21 @@ describe("renderChartSvg", () => {
     expect(svg).not.toContain("<circle");
     const now = renderChartSvg(today, { nowMinutes: 9 * 60 + 30, dark: true });
     expect(now).toContain(`<line x1="${48 + 9.5 * 26}"`);
-    expect(now).toContain("#ECECEC");
+    expect(now).toContain("#F2F2F2");
+  });
+
+  it("draws a footer right-aligned, muted and small, below the grid", () => {
+    expect(svg).not.toContain('text-anchor="end"');
+    const withFooter = renderChartSvg(tomorrow, { footer: "Оновлено 20:41 13.12" });
+    const height = 22 + 12 * 20 + 1 + 20;
+    expect(withFooter).toContain(`height="${height}"`);
+    expect(withFooter).toContain(
+      `<text x="${CHART_WIDTH - 2}" y="${height - 5}" text-anchor="end" font-size="11" fill="#4A4F57">Оновлено 20:41 13.12</text>`,
+    );
   });
 
   it("shows a day without outages with no bars", () => {
-    expect(rects(renderChartSvg(today), "#EF6A6A")).toEqual([]);
+    expect(rects(renderChartSvg(today), "#7F97E6")).toEqual([]);
   });
 
   it("escapes an unparsed line", () => {

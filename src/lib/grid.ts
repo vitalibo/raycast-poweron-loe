@@ -47,38 +47,70 @@ export interface ChartOptions {
   /** Minutes since midnight, drawn as a "now" line (today only). */
   nowMinutes?: number;
   dark?: boolean;
+  /** Small muted line under the chart, right-aligned, e.g. "Оновлено 20:41 13.12". */
+  footer?: string;
 }
 
-const LIGHT = { text: "#2B2B2B", muted: "#8A8F98", grid: "#D5D9E0", off: "#EF6A6A", mine: "#FFF3C4", now: "#2B2B2B" };
-const DARK = { text: "#ECECEC", muted: "#8A8F98", grid: "#3E434B", off: "#D9484D", mine: "#4A4224", now: "#ECECEC" };
+// The background is transparent and Raycast's window is translucent, so lines and labels need enough contrast to
+// read over any wallpaper showing through.
+const LIGHT = {
+  text: "#1C1C1E",
+  muted: "#4A4F57",
+  grid: "#9CA3AE",
+  off: "#7F97E6",
+  mine: "#FFF3C4",
+  now: "#E5484D",
+};
+const DARK = {
+  text: "#F2F2F2",
+  muted: "#C2C6CC",
+  grid: "#6E7580",
+  off: "#5E78D6",
+  mine: "#4A4224",
+  now: "#FF6369",
+};
 
 const LABEL_W = 48;
 const HOUR_W = 26;
 const HEADER_H = 22;
 const ROW_H = 20;
+const FOOTER_H = 20;
 export const CHART_WIDTH = LABEL_W + 24 * HOUR_W;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function renderChartSvg(day: DaySchedule, { myGroup, nowMinutes, dark }: ChartOptions = {}): string {
+export function renderChartSvg(day: DaySchedule, { myGroup, nowMinutes, dark, footer }: ChartOptions = {}): string {
   const c = dark ? DARK : LIGHT;
   const groups = Object.keys(day.groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  const height = HEADER_H + groups.length * ROW_H + 1;
+  const bodyBottom = HEADER_H + groups.length * ROW_H;
+  const height = bodyBottom + 1 + (footer ? FOOTER_H : 0);
+  const width = CHART_WIDTH;
   const x0 = LABEL_W;
   const slotW = HOUR_W / 2;
+  const rowY = (row: number) => HEADER_H + row * ROW_H;
   const out: string[] = [];
 
-  // Header: hour labels.
+  // Painted back to front: highlight, grid, bars, labels, now line.
+  const mineRow = myGroup === undefined ? -1 : groups.indexOf(myGroup);
+  if (mineRow >= 0)
+    out.push(`<rect x="0" y="${rowY(mineRow)}" width="${CHART_WIDTH}" height="${ROW_H}" fill="${c.mine}"/>`);
+
+  for (let h = 0; h <= 24; h++) {
+    const x = x0 + h * HOUR_W;
+    out.push(`<line x1="${x}" y1="${HEADER_H}" x2="${x}" y2="${bodyBottom}" stroke="${c.grid}" stroke-width="1"/>`);
+  }
+  for (let r = 0; r <= groups.length; r++) {
+    out.push(`<line x1="0" y1="${rowY(r)}" x2="${CHART_WIDTH}" y2="${rowY(r)}" stroke="${c.grid}" stroke-width="1"/>`);
+  }
+
   for (let h = 0; h < 24; h++) {
     const x = x0 + h * HOUR_W + HOUR_W / 2;
     out.push(`<text x="${x}" y="15" text-anchor="middle" fill="${c.muted}">${String(h).padStart(2, "0")}</text>`);
   }
 
   groups.forEach((id, row) => {
-    const y = HEADER_H + row * ROW_H;
-    const mine = id === myGroup;
-    if (mine) out.push(`<rect x="0" y="${y}" width="${CHART_WIDTH}" height="${ROW_H}" fill="${c.mine}"/>`);
-    const weight = mine ? ` font-weight="700"` : "";
+    const y = rowY(row);
+    const weight = row === mineRow ? ` font-weight="700"` : "";
     out.push(`<text x="8" y="${y + 14}" fill="${c.text}"${weight}>${esc(id)}</text>`);
 
     const slots = offSlots(day.groups[id]);
@@ -95,24 +127,20 @@ export function renderChartSvg(day: DaySchedule, { myGroup, nowMinutes, dark }: 
     }
   });
 
-  // Grid: hour lines over the whole body, row lines across.
-  for (let h = 0; h <= 24; h++) {
-    const x = x0 + h * HOUR_W;
-    out.push(`<line x1="${x}" y1="${HEADER_H}" x2="${x}" y2="${height - 1}" stroke="${c.grid}" stroke-width="1"/>`);
-  }
-  for (let r = 0; r <= groups.length; r++) {
-    const y = HEADER_H + r * ROW_H;
-    out.push(`<line x1="0" y1="${y}" x2="${CHART_WIDTH}" y2="${y}" stroke="${c.grid}" stroke-width="1"/>`);
-  }
-
   if (nowMinutes !== undefined) {
     const x = x0 + (nowMinutes / 60) * HOUR_W;
-    out.push(`<line x1="${x}" y1="${HEADER_H - 4}" x2="${x}" y2="${height - 1}" stroke="${c.now}" stroke-width="2"/>`);
+    out.push(`<line x1="${x}" y1="${HEADER_H - 4}" x2="${x}" y2="${bodyBottom}" stroke="${c.now}" stroke-width="2"/>`);
     out.push(`<circle cx="${x}" cy="${HEADER_H - 4}" r="3" fill="${c.now}"/>`);
   }
 
+  if (footer) {
+    out.push(
+      `<text x="${CHART_WIDTH - 2}" y="${height - 5}" text-anchor="end" font-size="11" fill="${c.muted}">${esc(footer)}</text>`,
+    );
+  }
+
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${CHART_WIDTH}" height="${height}" viewBox="0 0 ${CHART_WIDTH} ${height}"`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`,
     ` font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif" font-size="12">`,
     ...out,
     `</svg>`,
