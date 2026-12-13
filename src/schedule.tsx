@@ -1,6 +1,7 @@
 import { Action, ActionPanel, Color, Icon, Keyboard, List, getPreferenceValues } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { SITE_URL, fetchSchedules } from "./lib/api";
+import { resolveGroup } from "./lib/group";
 import { formatRanges, type GroupSchedule } from "./lib/schedule";
 import { formatShortDate } from "./lib/time";
 
@@ -16,11 +17,12 @@ function describe(g: GroupSchedule): { subtitle: string; icon: List.Item.Props["
 }
 
 export default function Schedule() {
-  const { group: myGroup } = getPreferenceValues<Preferences.Schedule>();
+  const { group: preference } = getPreferenceValues<Preferences.Schedule>();
+  const { data: myGroup, isLoading: groupLoading } = useCachedPromise(resolveGroup, [preference]);
   const { data, isLoading, revalidate } = useCachedPromise(fetchSchedules, [], { keepPreviousData: true });
 
   return (
-    <List isLoading={isLoading} searchBarPlaceholder="Фільтр за групою">
+    <List isLoading={isLoading || groupLoading} searchBarPlaceholder="Фільтр за групою">
       {data?.length === 0 && <List.EmptyView title="Графік ще не опубліковано" />}
       {data?.map((day) => {
         // Put the user's group first.

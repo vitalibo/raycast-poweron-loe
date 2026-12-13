@@ -14,11 +14,12 @@
     {
       "name": "group",
       "title": "Outage Group",
-      "description": "Your group (черга) in the Lvivoblenergo schedule",
+      "description": "Your group (черга) in the Lvivoblenergo schedule, or By Address to use the one found with Find My Group",
       "type": "dropdown",
       "required": true,
-      "default": "1.1",
+      "default": "address",
       "data": [
+        { "title": "By Address (Find My Group)", "value": "address" },
         { "title": "1.1", "value": "1.1" },
         { "title": "1.2", "value": "1.2" },
         { "title": "2.1", "value": "2.1" },
@@ -39,6 +40,12 @@
       "name": "schedule",
       "title": "Power Outage Schedule",
       "description": "Show today's and tomorrow's outage schedule for all groups",
+      "mode": "view"
+    },
+    {
+      "name": "find-group",
+      "title": "Find My Group",
+      "description": "Find your outage group by address and use it in the widget",
       "mode": "view"
     }
   ],

@@ -1,7 +1,7 @@
-import { Action, ActionPanel, Color, Icon, Widget, getPreferenceValues } from "@raycast/api";
+import { Action, ActionPanel, Color, Icon, LaunchType, Widget, getPreferenceValues, launchCommand } from "@raycast/api";
 import type { ReactElement } from "react";
 import { SITE_URL } from "../lib/api";
-import { useNow, useWidgetSchedules } from "../lib/hooks";
+import { useNow, useWidgetGroup, useWidgetSchedules } from "../lib/hooks";
 import { formatCountdown, formatDuration, formatKyivTime, kyivDate, nextMinute } from "../lib/time";
 import { dayColumns, getStatus, nextChange, nextColumnsChange, type DayEntry } from "../lib/timeline";
 
@@ -36,13 +36,17 @@ function entryItem(e: DayEntry, id: string, actions: ReactElement): ReactElement
 }
 
 export default function OutageSchedule() {
-  const { group } = getPreferenceValues<Preferences.Widgets.OutageSchedule>();
-  const { data, isLoading, error } = useWidgetSchedules();
+  const { group: preference } = getPreferenceValues<Preferences.Widgets.OutageSchedule>();
+  const schedules = useWidgetSchedules();
+  const resolved = useWidgetGroup(preference);
+  const { data, error } = schedules;
+  const group = resolved.data;
+  const isLoading = schedules.isLoading || resolved.isLoading;
   // With a countdown shown, tick every minute (outages start and end on whole minutes too).
   const now = useNow((n) =>
-    data && nextChange(getStatus(data, group, n))
+    data && group && nextChange(getStatus(data, group, n))
       ? nextMinute(n)
-      : nextColumnsChange(dayColumns(data ?? [], group, n), n),
+      : nextColumnsChange(dayColumns(data ?? [], group ?? "", n), n),
   );
 
   const actions = (
@@ -50,6 +54,26 @@ export default function OutageSchedule() {
       <Action.OpenInBrowser title="Open Poweron.loe.lviv.ua" url={SITE_URL} />
     </ActionPanel>
   );
+
+  if (!group) {
+    return (
+      <Widget.List
+        isLoading={isLoading}
+        layout={Widget.List.Layout.Rows}
+        actions={
+          <ActionPanel>
+            <Action
+              title="Find My Group"
+              icon={Icon.MagnifyingGlass}
+              onAction={() => launchCommand({ name: "find-group", type: LaunchType.UserInitiated })}
+            />
+          </ActionPanel>
+        }
+      >
+        <Widget.EmptyState title="Оберіть групу" subtitle="Знайдіть її за адресою в Find My Group" />
+      </Widget.List>
+    );
+  }
 
   if (!data) {
     return (
