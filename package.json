@@ -14,12 +14,12 @@
     {
       "name": "group",
       "title": "Outage Group",
-      "description": "Your group (черга) in the Lvivoblenergo schedule, or By Address to use the one found with Find My Group",
+      "description": "Your group (черга) in the Lvivoblenergo schedule, or By Address to use the address set with Set My Address",
       "type": "dropdown",
       "required": true,
       "default": "address",
       "data": [
-        { "title": "By Address (Find My Group)", "value": "address" },
+        { "title": "By Address (Set My Address)", "value": "address" },
         { "title": "1.1", "value": "1.1" },
         { "title": "1.2", "value": "1.2" },
         { "title": "2.1", "value": "2.1" },
@@ -43,9 +43,9 @@
       "mode": "view"
     },
     {
-      "name": "find-group",
-      "title": "Find My Group",
-      "description": "Find your outage group by address and use it in the widget",
+      "name": "set-address",
+      "title": "Set My Address",
+      "description": "Pick your address to find its outage group and watch it for current outages",
       "mode": "view"
     }
   ],
