@@ -16,10 +16,7 @@ export interface AddressIds {
 
 export interface SavedGroup {
   group: GroupId;
-  /** e.g. "Львів, Городоцька, 15", for showing where the group came from. */
-  address: string;
-  /** Missing in groups saved before addresses were kept. */
-  ids?: AddressIds;
+  ids: AddressIds;
 }
 
 export async function loadSavedGroup(): Promise<SavedGroup | undefined> {
@@ -27,7 +24,7 @@ export async function loadSavedGroup(): Promise<SavedGroup | undefined> {
   if (!raw) return undefined;
   try {
     const saved = JSON.parse(raw) as SavedGroup;
-    return saved.group ? saved : undefined;
+    return saved.group && saved.ids ? saved : undefined;
   } catch {
     return undefined;
   }
@@ -35,7 +32,7 @@ export async function loadSavedGroup(): Promise<SavedGroup | undefined> {
 
 export const saveGroup = (saved: SavedGroup) => LocalStorage.setItem(KEY, JSON.stringify(saved));
 
-export interface Selection {
+interface Selection {
   group?: GroupId;
   /** Set when the group comes from a saved address. */
   saved?: SavedGroup;

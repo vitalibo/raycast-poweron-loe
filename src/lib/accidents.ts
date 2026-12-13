@@ -18,14 +18,13 @@ export interface Accident {
   start: Date;
   /** Expected restoration, if LOE gave one. */
   plannedEnd?: Date;
-  street?: string;
   buildings: string[];
   typeOff?: number;
   switchSubReason?: number;
   comment?: string;
 }
 
-export interface AccidentKind {
+interface AccidentKind {
   /** As poweron.loe.lviv.ua words it, e.g. "Аварійне вимкнення". */
   label: string;
   /** Emergencies are shown in red; planned work and switching in orange. */
@@ -83,7 +82,6 @@ export function toAccidents(records: AccidentRecord[]): Accident[] {
     out.push({
       start: new Date(r.dateEvent),
       plannedEnd: r.datePlanIn ? new Date(r.datePlanIn) : undefined,
-      street: r.street?.name ?? undefined,
       buildings,
       typeOff: r.typeOff ?? undefined,
       switchSubReason: r.switchSubReason ?? undefined,

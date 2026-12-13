@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/menus-2026-12-13.json";
-import { extractSchedules } from "../src/lib/api";
+import { schedulesFromMenus } from "../src/lib/api";
+import { membersOf } from "../src/lib/collection";
 import { htmlToLines, parseGroupText, parseSchedule } from "../src/lib/schedule";
 
-describe("extractSchedules (real API response 13.12.2026)", () => {
-  const days = extractSchedules(fixture);
+describe("schedulesFromMenus (real API response 13.12.2026)", () => {
+  const days = schedulesFromMenus(membersOf(fixture));
 
   it("returns Today and Tomorrow sorted by date, skipping the archive", () => {
     expect(days.map((d) => d.date)).toEqual(["2026-12-13", "2026-12-14"]);
@@ -29,22 +30,6 @@ describe("extractSchedules (real API response 13.12.2026)", () => {
         { from: "18:30", to: "20:00" },
       ],
     });
-  });
-});
-
-describe("extractSchedules response shapes", () => {
-  const menus = fixture["hydra:member"];
-
-  it("accepts a plain array of menus (seen 14.12.2026)", () => {
-    expect(extractSchedules(menus).map((d) => d.date)).toEqual(["2026-12-13", "2026-12-14"]);
-  });
-
-  it("accepts an API Platform 3 `member` collection", () => {
-    expect(extractSchedules({ member: menus })).toHaveLength(2);
-  });
-
-  it("returns nothing for an unknown shape instead of throwing", () => {
-    expect(extractSchedules({})).toEqual([]);
   });
 });
 

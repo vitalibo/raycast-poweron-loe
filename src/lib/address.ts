@@ -16,7 +16,7 @@ export interface Account {
   chergGpv?: string | null;
 }
 
-export interface Building {
+interface Building {
   name: string;
   /** Usually one; a building whose accounts sit in different groups lists each. */
   groups: GroupId[];

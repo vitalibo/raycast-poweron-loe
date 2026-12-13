@@ -1,5 +1,5 @@
 /** Schedules are published in Kyiv time regardless of the Mac's time zone. */
-export const TIME_ZONE = "Europe/Kyiv";
+const TIME_ZONE = "Europe/Kyiv";
 
 const partsFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
@@ -81,7 +81,7 @@ export function nextMinute(at: Date): Date {
 }
 
 /** "YYYY-MM-DD" → "DD.MM". */
-export function formatShortDate(date: string): string {
+function formatShortDate(date: string): string {
   const [, m, d] = date.split("-");
   return `${d}.${m}`;
 }

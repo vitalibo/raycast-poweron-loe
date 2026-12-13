@@ -12,7 +12,7 @@ export function pngSize(bytes: Uint8Array): { width: number; height: number } | 
   return { width: view.getUint32(16), height: view.getUint32(20) };
 }
 
-export interface RoundedOptions {
+interface RoundedOptions {
   /** Width the picture is drawn at, in points; the corner radius is relative to it. */
   displayWidth?: number;
   /** Corner radius at `displayWidth`. */

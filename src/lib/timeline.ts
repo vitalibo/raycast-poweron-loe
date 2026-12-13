@@ -6,7 +6,7 @@ export interface Outage {
   end: Date;
 }
 
-export type PowerStatus =
+type PowerStatus =
   /** `nextOutage` is undefined when nothing is scheduled within the published days. */
   | { state: "on"; nextOutage?: Outage }
   | { state: "off"; current: Outage; nextOutage?: Outage }
@@ -57,7 +57,7 @@ export type DayEntry =
   /** The group's line, which we couldn't parse, shown as is. */
   | { kind: "note"; text: string };
 
-export interface DayColumn {
+interface DayColumn {
   /** "YYYY-MM-DD" (Kyiv). */
   date: string;
   entries: DayEntry[];

@@ -125,7 +125,6 @@ export default function SetAddress() {
     const address = [nameOf(cities.data, city), nameOf(streets.data, street), chosen.name].join(", ");
     await saveGroup({
       group,
-      address,
       ids: { otgId: Number(otg), cityId: Number(city), streetId: Number(street), building: chosen.name },
     });
     if (preference === BY_ADDRESS) {

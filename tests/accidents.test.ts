@@ -22,7 +22,7 @@ describe("toAccidents", () => {
   const accidents = toAccidents(records);
 
   it("drops duplicate records", () => {
-    expect(accidents.map((a) => a.street)).toEqual(["Наукова", "Пулюя І."]);
+    expect(accidents.map((a) => a.buildings)).toEqual([["35-А"], ["38"]]);
   });
 
   it("parses times with their offset and an empty comment as none", () => {
@@ -41,11 +41,11 @@ describe("accidentsForBuilding", () => {
 
   it("matches buildings regardless of case, spaces and dashes", () => {
     expect(normalizeBuilding("35-А")).toBe(normalizeBuilding("35 а"));
-    expect(accidentsForBuilding(accidents, "35а").map((a) => a.street)).toEqual(["Наукова", "Городоцька"]);
+    expect(accidentsForBuilding(accidents, "35а").map((a) => a.buildings)).toEqual([["35-А"], []]);
   });
 
   it("treats an accident without buildings as covering the whole street", () => {
-    expect(accidentsForBuilding(accidents, "1").map((a) => a.street)).toEqual(["Городоцька"]);
+    expect(accidentsForBuilding(accidents, "1").map((a) => a.buildings)).toEqual([[]]);
   });
 
   it("doesn't confuse 38 with 3 or 38-А", () => {

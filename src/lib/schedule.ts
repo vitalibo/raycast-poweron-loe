@@ -11,12 +11,12 @@
 export type GroupId = string;
 
 /** Local Kyiv wall-clock range, "HH:MM". `to` may be "24:00". */
-export interface TimeRange {
+interface TimeRange {
   from: string;
   to: string;
 }
 
-export type GroupSchedule =
+type GroupSchedule =
   | { kind: "on" }
   | { kind: "off"; ranges: TimeRange[] }
   /** A line we couldn't interpret; `text` is shown to the user as is. */

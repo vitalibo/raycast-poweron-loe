@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/menus-2026-12-13.json";
-import { extractSchedules } from "../src/lib/api";
+import { schedulesFromMenus } from "../src/lib/api";
+import { membersOf } from "../src/lib/collection";
 import type { DaySchedule } from "../src/lib/schedule";
 import {
   addDays,
@@ -13,7 +14,7 @@ import {
 } from "../src/lib/time";
 import { dayColumns, getStatus, nextColumnsChange, outagesForGroup } from "../src/lib/timeline";
 
-const days = extractSchedules(fixture);
+const days = schedulesFromMenus(membersOf(fixture));
 const at = (date: string, time: string) => kyivToDate(date, time);
 
 describe("kyivToDate", () => {

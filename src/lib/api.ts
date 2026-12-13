@@ -1,7 +1,7 @@
-import { getCollection, membersOf, type Collection } from "./collection";
+import { getCollection } from "./collection";
 import { parseSchedule, type DaySchedule } from "./schedule";
 
-export const API_BASE = "https://api.loe.lviv.ua";
+const API_BASE = "https://api.loe.lviv.ua";
 export const SITE_URL = "https://poweron.loe.lviv.ua/";
 const SCHEDULE_URL = `${API_BASE}/api/menus?page=1&type=photo-grafic`;
 
@@ -15,12 +15,8 @@ interface Menu {
   menuItems?: MenuItem[];
 }
 
-/** Picks the day schedules ("Today", "Tomorrow") out of the menus response, sorted by date. */
-export function extractSchedules(json: Collection<Menu>): DaySchedule[] {
-  return schedulesFromMenus(membersOf(json));
-}
-
-function schedulesFromMenus(menus: Menu[]): DaySchedule[] {
+/** Picks the day schedules ("Today", "Tomorrow") out of the menus, sorted by date. */
+export function schedulesFromMenus(menus: Menu[]): DaySchedule[] {
   const byDate = new Map<string, DaySchedule>();
   for (const menu of menus) {
     for (const item of menu.menuItems ?? []) {
