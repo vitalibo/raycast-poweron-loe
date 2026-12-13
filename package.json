@@ -40,12 +40,14 @@
       "name": "schedule-image",
       "title": "Outage Schedule",
       "description": "Show Lvivoblenergo's own schedule picture for today and tomorrow",
+      "keywords": ["світло", "графік", "відключення", "черга", "loe", "power"],
       "mode": "view"
     },
     {
       "name": "set-address",
       "title": "Set My Address",
       "description": "Pick your address to find its outage group and watch it for current outages",
+      "keywords": ["адреса", "група", "черга", "loe"],
       "mode": "view"
     }
   ],
