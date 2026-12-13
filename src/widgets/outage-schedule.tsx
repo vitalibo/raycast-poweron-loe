@@ -4,15 +4,17 @@ import { SITE_URL } from "../lib/api";
 import { accidentsForBuilding, type Accident } from "../lib/accidents";
 import { useNow, useWidgetAccidents, useWidgetSchedules, useWidgetSelection } from "../lib/hooks";
 import { formatCountdown, formatDuration, formatKyivTime, kyivDate, nextMinute } from "../lib/time";
-import { dayColumns, dropPastToFit, getStatus, nextChange, nextColumnsChange, type DayEntry } from "../lib/timeline";
+import { dayColumns, getStatus, nextChange, nextColumnsChange, type DayEntry } from "../lib/timeline";
 
 /** `rows` lays items out in columns of three, so each day is padded to fill whole columns. */
 const ROWS_PER_COLUMN = 3;
 
+/** Every row reads the same: its time on the left, its length on the right; the icon and colour tell the kind. */
 const STATE_STYLE = {
-  past: { icon: Icon.CheckCircle, color: Color.SecondaryText },
-  now: { icon: Icon.LightBulbOff, color: Color.Red },
-  next: { icon: Icon.Circle, color: Color.Orange },
+  // Not shown: scheduled outages that are over are dropped from the card.
+  past: { icon: Icon.CheckCircle, color: Color.SecondaryText, note: "вже минуло" },
+  now: { icon: Icon.LightBulbOff, color: Color.Red, note: "триває зараз" },
+  next: { icon: Icon.Circle, color: Color.Orange, note: undefined },
 } as const;
 
 /** A schedule entry, or an emergency outage at my building listed alongside the schedule's. */
@@ -30,35 +32,40 @@ function accidentTooltip(a: Accident): string {
     .join(", ");
 }
 
-function entryItem(e: Entry, id: string, actions: ReactElement): ReactElement {
+function entryItem(e: Entry, id: string, group: string, actions: ReactElement): ReactElement {
+  if (e.kind === "note") {
+    return <Widget.List.Item key={id} id={id} title={e.text} icon={Icon.Minus} actions={actions} />;
+  }
+
   if (e.kind === "accident") {
+    const tooltip = accidentTooltip(e);
     const until = e.plannedEnd ? `–~${formatKyivTime(e.plannedEnd)}` : "";
+    const length = e.plannedEnd ? `~${formatDuration(e.plannedEnd.getTime() - e.start.getTime())}` : "триває";
     return (
       <Widget.List.Item
         key={id}
         id={id}
         title={`${formatKyivTime(e.start)}${until}`}
-        icon={{ value: { source: Icon.Warning, tintColor: Color.Red }, tooltip: accidentTooltip(e) }}
-        accessories={[{ text: { value: "аварійне", color: Color.Red }, tooltip: accidentTooltip(e) }]}
+        icon={{ value: { source: Icon.Warning, tintColor: Color.Red }, tooltip }}
+        accessories={[{ text: { value: length, color: Color.Red }, tooltip }]}
         actions={actions}
       />
     );
   }
-  if (e.kind === "note") {
-    return <Widget.List.Item key={id} id={id} title={e.text} icon={Icon.Minus} actions={actions} />;
-  }
+
   const style = STATE_STYLE[e.state];
-  const accessory =
-    e.state === "now"
-      ? { text: { value: "зараз", color: Color.Red } }
-      : { text: e.state === "past" ? "минуло" : formatDuration(e.end.getTime() - e.start.getTime()) };
+  const span = `${formatKyivTime(e.start)}–${formatKyivTime(e.end)}`;
+  const length = formatDuration(e.end.getTime() - e.start.getTime());
+  const tooltip = [`Планове відключення за графіком, група ${group}: ${span}, ${length}`, style.note]
+    .filter(Boolean)
+    .join(", ");
   return (
     <Widget.List.Item
       key={id}
       id={id}
-      title={`${formatKyivTime(e.start)}–${formatKyivTime(e.end)}`}
-      icon={{ source: style.icon, tintColor: style.color }}
-      accessories={[accessory]}
+      title={span}
+      icon={{ value: { source: style.icon, tintColor: style.color }, tooltip }}
+      accessories={[{ text: e.state === "next" ? length : { value: length, color: style.color }, tooltip }]}
       actions={actions}
     />
   );
@@ -156,9 +163,10 @@ export default function OutageSchedule() {
       col.date === today
         ? [...myAccidents.map((a) => ({ kind: "accident" as const, ...a })), ...col.entries]
         : col.entries;
-    withAccidents.sort((a, b) => startOf(a) - startOf(b));
-    // Keep the day in one column under its header: drop outages that are over first.
-    const entries = dropPastToFit(withAccidents, ROWS_PER_COLUMN - 1);
+    // Scheduled outages that are over are dropped; what's left is sorted by start.
+    const entries = withAccidents
+      .filter((e) => !(e.kind === "outage" && e.state === "past"))
+      .sort((a, b) => startOf(a) - startOf(b));
     const rows = [
       <Widget.List.Item
         key={col.date}
@@ -168,7 +176,7 @@ export default function OutageSchedule() {
         accessories={i === 0 ? countdown : []}
         actions={actions}
       />,
-      ...entries.map((e, j) => entryItem(e, `${col.date}-${j}`, actions)),
+      ...entries.map((e, j) => entryItem(e, `${col.date}-${j}`, group, actions)),
     ];
     // Fill the rest of the day's last column so the next day starts a new one.
     const pad = (ROWS_PER_COLUMN - (rows.length % ROWS_PER_COLUMN)) % ROWS_PER_COLUMN;

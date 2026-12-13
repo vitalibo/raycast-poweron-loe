@@ -11,7 +11,7 @@ import {
   kyivToDate,
   nextMinute,
 } from "../src/lib/time";
-import { dayColumns, dropPastToFit, getStatus, nextColumnsChange, outagesForGroup } from "../src/lib/timeline";
+import { dayColumns, getStatus, nextColumnsChange, outagesForGroup } from "../src/lib/timeline";
 
 const days = extractSchedules(fixture);
 const at = (date: string, time: string) => kyivToDate(date, time);
@@ -87,21 +87,6 @@ describe("dayColumns", () => {
     expect(nextColumnsChange(dayColumns(days, "2.2", n), n)).toEqual(at("2026-12-14", "11:30"));
     const late = at("2026-12-14", "21:00");
     expect(nextColumnsChange(dayColumns(days, "2.2", late), late)).toEqual(at("2026-12-15", "00:00"));
-  });
-});
-
-describe("dropPastToFit", () => {
-  const past = (n: number) => ({ kind: "outage", state: "past", n });
-  const next = (n: number) => ({ kind: "outage", state: "next", n });
-  const accident = { kind: "accident", n: 0 };
-
-  it("drops outages that are over, oldest first, until the entries fit", () => {
-    expect(dropPastToFit([accident, past(1), past(2), next(3)], 2)).toEqual([accident, next(3)]);
-    expect(dropPastToFit([accident, past(1), past(2), next(3)], 3)).toEqual([accident, past(2), next(3)]);
-  });
-
-  it("keeps everything that isn't over, even if it doesn't fit", () => {
-    expect(dropPastToFit([accident, next(1), next(2)], 2)).toEqual([accident, next(1), next(2)]);
   });
 });
 

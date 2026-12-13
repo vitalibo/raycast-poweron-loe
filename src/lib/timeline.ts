@@ -83,17 +83,6 @@ export function dayColumns(days: DaySchedule[], group: GroupId, now: Date): DayC
   });
 }
 
-/** Drops outages that are over, oldest first, until at most `max` entries are left (or none are over). */
-export function dropPastToFit<T extends { kind: string; state?: string }>(entries: T[], max: number): T[] {
-  const out = [...entries];
-  while (out.length > max) {
-    const i = out.findIndex((e) => e.kind === "outage" && e.state === "past");
-    if (i < 0) break;
-    out.splice(i, 1);
-  }
-  return out;
-}
-
 /** When the columns next change: an outage starts or ends, or midnight shifts the days. */
 export function nextColumnsChange(columns: DayColumn[], now: Date): Date {
   const times = columns.flatMap((c) => c.entries.flatMap((e) => (e.kind === "outage" ? [e.start, e.end] : [])));
