@@ -69,6 +69,17 @@ export function formatDuration(ms: number): string {
   return [h && `${h} год`, m && `${m} хв`].filter(Boolean).join(" ") || "0 хв";
 }
 
+/** Time left as "H:MM", rounded up to the minute: 5_000_000 → "1:24". */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 60_000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** The start of the next minute after `at`. */
+export function nextMinute(at: Date): Date {
+  return new Date(Math.floor(at.getTime() / 60_000) * 60_000 + 60_000);
+}
+
 /** "YYYY-MM-DD" → "DD.MM". */
 export function formatShortDate(date: string): string {
   const [, m, d] = date.split("-");

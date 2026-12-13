@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/menus-2026-12-13.json";
 import { extractSchedules } from "../src/lib/api";
 import type { DaySchedule } from "../src/lib/schedule";
-import { addDays, formatDuration, formatWeekdayDate, kyivDate, kyivToDate } from "../src/lib/time";
+import {
+  addDays,
+  formatCountdown,
+  formatDuration,
+  formatWeekdayDate,
+  kyivDate,
+  kyivToDate,
+  nextMinute,
+} from "../src/lib/time";
 import { dayColumns, getStatus, nextColumnsChange, outagesForGroup } from "../src/lib/timeline";
 
 const days = extractSchedules(fixture);
@@ -83,6 +91,18 @@ describe("dayColumns", () => {
 });
 
 describe("formatDuration / formatWeekdayDate / addDays", () => {
+  it("formats countdowns as H:MM, rounding up to the minute", () => {
+    expect(formatCountdown(5_000_000)).toBe("1:24");
+    expect(formatCountdown(45 * 60_000)).toBe("0:45");
+    expect(formatCountdown(1)).toBe("0:01");
+    expect(formatCountdown(-5)).toBe("0:00");
+  });
+
+  it("steps to the next whole minute", () => {
+    expect(nextMinute(new Date("2026-12-14T06:00:30Z")).toISOString()).toBe("2026-12-14T06:01:00.000Z");
+    expect(nextMinute(new Date("2026-12-14T06:00:00Z")).toISOString()).toBe("2026-12-14T06:01:00.000Z");
+  });
+
   it("formats weekday dates and crosses year ends", () => {
     expect(formatWeekdayDate("2026-12-14")).toBe("пн 14.12");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
