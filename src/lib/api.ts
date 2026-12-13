@@ -10,14 +10,22 @@ interface MenuItem {
   rawHtml?: string | null;
 }
 
-interface MenusResponse {
-  "hydra:member"?: { menuItems?: MenuItem[] }[];
+interface Menu {
+  menuItems?: MenuItem[];
+}
+
+/** The API has returned a plain array, a JSON-LD `hydra:member` collection, and API Platform 3's `member`. */
+type MenusResponse = Menu[] | { "hydra:member"?: Menu[]; member?: Menu[] };
+
+function menusOf(json: MenusResponse): Menu[] {
+  if (Array.isArray(json)) return json;
+  return json?.["hydra:member"] ?? json?.member ?? [];
 }
 
 /** Picks the day schedules ("Today", "Tomorrow") out of the menus response, sorted by date. */
 export function extractSchedules(json: MenusResponse): DaySchedule[] {
   const byDate = new Map<string, DaySchedule>();
-  for (const menu of json["hydra:member"] ?? []) {
+  for (const menu of menusOf(json)) {
     for (const item of menu.menuItems ?? []) {
       if (!item.rawHtml) continue;
       const imageUrl = item.imageUrl ? new URL(item.imageUrl, API_BASE).toString() : undefined;
@@ -32,7 +40,7 @@ export function extractSchedules(json: MenusResponse): DaySchedule[] {
 
 export async function fetchSchedules(): Promise<DaySchedule[]> {
   const res = await fetch(SCHEDULE_URL, {
-    headers: { Accept: "application/ld+json" },
+    headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`LOE API responded ${res.status}`);

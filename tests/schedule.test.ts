@@ -32,6 +32,22 @@ describe("extractSchedules (real API response 13.12.2026)", () => {
   });
 });
 
+describe("extractSchedules response shapes", () => {
+  const menus = fixture["hydra:member"];
+
+  it("accepts a plain array of menus (seen 14.12.2026)", () => {
+    expect(extractSchedules(menus).map((d) => d.date)).toEqual(["2026-12-13", "2026-12-14"]);
+  });
+
+  it("accepts an API Platform 3 `member` collection", () => {
+    expect(extractSchedules({ member: menus })).toHaveLength(2);
+  });
+
+  it("returns nothing for an unknown shape instead of throwing", () => {
+    expect(extractSchedules({})).toEqual([]);
+  });
+});
+
 describe("parseGroupText", () => {
   it("accepts 'по' as on the schedule image and single-digit hours", () => {
     expect(parseGroupText("Електроенергії немає з 8:00 по 11:30.")).toEqual({
