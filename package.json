@@ -26,12 +26,12 @@
     {
       "name": "group",
       "title": "Outage Group",
-      "description": "Your group in the Lvivoblenergo schedule, or By Address to use the address set with Set My Address",
+      "description": "Your group in the Lvivoblenergo schedule, or By Address to use the address set in My Address",
       "type": "dropdown",
       "required": true,
       "default": "address",
       "data": [
-        { "title": "By Address (Set My Address)", "value": "address" },
+        { "title": "By Address (My Address)", "value": "address" },
         { "title": "1.1", "value": "1.1" },
         { "title": "1.2", "value": "1.2" },
         { "title": "2.1", "value": "2.1" },
@@ -56,8 +56,8 @@
       "mode": "view"
     },
     {
-      "name": "set-address",
-      "title": "Set My Address",
+      "name": "my-address",
+      "title": "My Address",
       "description": "Pick your address to find its outage group and watch it for current outages",
       "keywords": ["адреса", "група", "черга", "loe"],
       "mode": "view"

@@ -1,7 +1,7 @@
 import { LocalStorage } from "@raycast/api";
 import type { GroupId } from "./schedule";
 
-/** The "Outage Group" preference value that means "use the group of the address set in Set My Address". */
+/** The "Outage Group" preference value that means "use the group of the address set in My Address". */
 export const BY_ADDRESS = "address";
 
 const KEY = "saved-group";

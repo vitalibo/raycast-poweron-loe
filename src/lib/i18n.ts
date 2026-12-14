@@ -12,7 +12,7 @@ const uk = {
 
   // Widget
   setAddressTitle: "Вкажіть адресу",
-  setAddressSubtitle: "Група визначиться за нею в Set My Address",
+  setAddressSubtitle: "Група визначиться за нею в My Address",
   loadFailed: "Не вдалося завантажити графік",
   retryLater: "Спробую пізніше",
   loading: "Завантаження графіка…",
@@ -33,7 +33,7 @@ const uk = {
   notPublished: "Графік ще не опубліковано.",
   scheduleTitle: "Графік відключень",
 
-  // Set My Address
+  // My Address
   myAddress: "Моя адреса",
   otg: "Громада",
   otgSearch: "Пошук громади",
@@ -78,7 +78,7 @@ const en: Messages = {
   minutes: (m) => `${m}m`,
 
   setAddressTitle: "Set your address",
-  setAddressSubtitle: "Your group is found by it in Set My Address",
+  setAddressSubtitle: "Your group is found by it in My Address",
   loadFailed: "Couldn't load the schedule",
   retryLater: "Will try again later",
   loading: "Loading the schedule…",

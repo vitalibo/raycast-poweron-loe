@@ -107,9 +107,9 @@ export default function OutageSchedule() {
         actions={
           <ActionPanel>
             <Action
-              title="Set My Address"
+              title="Open My Address"
               icon={Icon.House}
-              onAction={() => launchCommand({ name: "set-address", type: LaunchType.UserInitiated })}
+              onAction={() => launchCommand({ name: "my-address", type: LaunchType.UserInitiated })}
             />
           </ActionPanel>
         }

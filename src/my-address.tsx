@@ -52,8 +52,8 @@ function PlaceDropdown(props: {
   );
 }
 
-export default function SetAddress() {
-  const { group: preference } = getPreferenceValues<Preferences.SetAddress>();
+export default function MyAddress() {
+  const { group: preference } = getPreferenceValues<Preferences.MyAddress>();
   const t = strings();
   const saved = usePromise(loadSavedGroup, []);
   const [otg, setOtg] = useState(NONE);

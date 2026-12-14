@@ -16,7 +16,7 @@ Today's and tomorrow's outages for your group, side by side:
   marked with ⚠: red for emergencies, orange otherwise. While one lasts, the countdown runs to the expected
   restoration.
 
-### Set My Address
+### My Address
 
 Pick your community, city, street and building from searchable lists. The form shows the building's outage group
 and any current outages there, and saves the address for the widget.
@@ -28,7 +28,7 @@ LOE publishes it.
 
 ## Setup
 
-1. Run **Set My Address** and save your address.
+1. Run **My Address** and save your address.
 2. Add the **Power Outage** widget.
 
 The **Outage Group** preference is **By Address** by default. Pick a group (1.1–6.2) there instead to follow it
