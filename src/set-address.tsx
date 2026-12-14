@@ -15,7 +15,9 @@ import { accidentKind, accidentsForBuilding, fetchStreetAccidents } from "./lib/
 import { fetchBuildings, fetchCities, fetchOtgs, fetchStreets, type Place } from "./lib/address";
 import { BY_ADDRESS, loadSavedGroup, saveGroup } from "./lib/group";
 import { strings } from "./lib/strings";
+import { fetchSchedules } from "./lib/api";
 import { formatKyivTime } from "./lib/time";
+import { dayColumns } from "./lib/timeline";
 
 /** Picked first when nothing is saved yet. */
 const DEFAULT_OTG = "Львівська";
@@ -122,6 +124,19 @@ export default function SetAddress() {
             )
             .join("; ");
 
+  const schedules = useCachedPromise(fetchSchedules, [], { keepPreviousData: true });
+
+  /** Today's outages of the chosen group, e.g. "08:00–11:30, 18:30–22:00". */
+  function todayText(): string {
+    if (!schedules.data) return schedules.isLoading ? t.checking : "—";
+    const [today] = dayColumns(schedules.data, group, new Date());
+    if (!schedules.data.some((d) => d.date === today.date)) return t.noScheduleToday;
+    if (today.entries.length === 0) return t.noScheduledOutages;
+    return today.entries
+      .map((e) => (e.kind === "note" ? e.text : `${formatKyivTime(e.start)}–${formatKyivTime(e.end)}`))
+      .join(", ");
+  }
+
   async function submit() {
     if (!chosen || !group) {
       await showToast({ style: Toast.Style.Failure, title: t.pickBuilding });
@@ -203,7 +218,7 @@ export default function SetAddress() {
         </Form.Dropdown>
       )}
       <Form.Separator />
-      <Form.Description title={t.group} text={chosen ? chosen.groups.join(", ") : "—"} />
+      <Form.Description title={t.outageSchedule} text={chosen && group ? t.withGroup(todayText(), group) : "—"} />
       {chosen && <Form.Description title={t.outagesNow} text={accidentText || "—"} />}
     </Form>
   );
