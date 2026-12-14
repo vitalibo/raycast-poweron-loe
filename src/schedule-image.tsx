@@ -3,13 +3,15 @@ import { useCachedPromise } from "@raycast/utils";
 import { SITE_URL, fetchSchedules } from "./lib/api";
 import { DayTabActions, useDayTabs } from "./lib/day-tabs";
 import { roundedImageMarkdown } from "./lib/rounded-image";
+import { strings } from "./lib/strings";
 
 /** LOE's own picture of the schedule, as published on poweron.loe.lviv.ua. */
 export default function ScheduleImage() {
   const { data, isLoading, revalidate } = useCachedPromise(fetchSchedules, [], { keepPreviousData: true });
   const tabs = useDayTabs(data);
   const { day } = tabs;
-  const alt = `Графік на ${day?.date ?? ""}`;
+  const t = strings();
+  const alt = t.scheduleFor(day?.date ?? "");
   const rounded = useCachedPromise(roundedImageMarkdown, [day?.imageUrl ?? "", alt], { execute: !!day?.imageUrl });
 
   const markdown = day?.imageUrl
@@ -18,13 +20,13 @@ export default function ScheduleImage() {
     : isLoading
       ? ""
       : day
-        ? "LOE не опублікувало картинку для цього дня."
-        : "Графік ще не опубліковано.";
+        ? t.noImage
+        : t.notPublished;
 
   return (
     <Detail
       isLoading={isLoading}
-      navigationTitle={tabs.title ?? "Графік відключень"}
+      navigationTitle={tabs.title ?? t.scheduleTitle}
       markdown={markdown}
       actions={
         <ActionPanel>

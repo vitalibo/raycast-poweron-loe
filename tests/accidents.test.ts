@@ -57,15 +57,15 @@ describe("accidentsForBuilding", () => {
 
 describe("accidentKind", () => {
   it("labels by typeOff when there's no switchSubReason, as the site does", () => {
-    expect(accidentKind({ typeOff: 0, switchSubReason: 0 })).toMatchObject({ label: "Планове вимкнення", emergency: false });
-    expect(accidentKind({ typeOff: 1, switchSubReason: 0 })).toMatchObject({ label: "Аварійне вимкнення", emergency: true });
-    expect(accidentKind({ typeOff: 2 }).label).toBe("Оперативні перемикання");
-    expect(accidentKind({ typeOff: 30 })).toMatchObject({ label: "Можливе аварійне вимкнення", emergency: true });
+    expect(accidentKind({ typeOff: 0, switchSubReason: 0 })).toMatchObject({ id: "planned", emergency: false });
+    expect(accidentKind({ typeOff: 1, switchSubReason: 0 })).toMatchObject({ id: "emergency", emergency: true });
+    expect(accidentKind({ typeOff: 2 }).id).toBe("switching");
+    expect(accidentKind({ typeOff: 30 })).toMatchObject({ id: "possible-emergency", emergency: true });
   });
 
   it("prefers switchSubReason when it's set", () => {
-    expect(accidentKind({ typeOff: 0, switchSubReason: 1 }).label).toBe("Графік аварійних відключень");
-    expect(accidentKind({ typeOff: 0, switchSubReason: 3 }).label).toBe("Спеціальний графік аварійних відключень");
+    expect(accidentKind({ typeOff: 0, switchSubReason: 1 }).id).toBe("emergency-schedule");
+    expect(accidentKind({ typeOff: 0, switchSubReason: 3 }).id).toBe("special-emergency-schedule");
     expect(accidentKind({ typeOff: 1, switchSubReason: 2 })).toMatchObject({ isHourlySchedule: true });
   });
 

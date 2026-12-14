@@ -12,6 +12,7 @@ import {
   kyivToDate,
   nextMinute,
 } from "../src/lib/time";
+import { messagesFor } from "../src/lib/i18n";
 import { dayColumns, getStatus, nextColumnsChange, outagesForGroup } from "../src/lib/timeline";
 
 const days = schedulesFromMenus(membersOf(fixture));
@@ -105,14 +106,16 @@ describe("formatDuration / formatWeekdayDate / addDays", () => {
   });
 
   it("formats weekday dates and crosses year ends", () => {
-    expect(formatWeekdayDate("2026-12-14")).toBe("пн 14.12");
+    expect(formatWeekdayDate("2026-12-14", messagesFor("uk"))).toBe("пн 14.12");
+    expect(formatWeekdayDate("2026-12-14", messagesFor("en"))).toBe("Mon 14.12");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
   });
 
   it("formats hours and minutes", () => {
-    expect(formatDuration(3.5 * 3600_000)).toBe("3 год 30 хв");
-    expect(formatDuration(2 * 3600_000)).toBe("2 год");
-    expect(formatDuration(30 * 60_000)).toBe("30 хв");
+    expect(formatDuration(3.5 * 3600_000, messagesFor("uk"))).toBe("3 год 30 хв");
+    expect(formatDuration(3.5 * 3600_000, messagesFor("en"))).toBe("3h 30m");
+    expect(formatDuration(2 * 3600_000, messagesFor("uk"))).toBe("2 год");
+    expect(formatDuration(30 * 60_000, messagesFor("uk"))).toBe("30 хв");
   });
 });
 

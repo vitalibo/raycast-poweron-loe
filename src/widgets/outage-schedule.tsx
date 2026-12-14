@@ -3,6 +3,8 @@ import type { ReactElement } from "react";
 import { SITE_URL } from "../lib/api";
 import { accidentKind, accidentsForBuilding, type Accident } from "../lib/accidents";
 import { useNow, useWidgetAccidents, useWidgetSchedules, useWidgetSelection } from "../lib/hooks";
+import type { Messages } from "../lib/i18n";
+import { strings } from "../lib/strings";
 import { formatCountdown, formatDuration, formatKyivTime, kyivDate, nextMinute } from "../lib/time";
 import { dayColumns, getStatus, nextChange, nextColumnsChange, type DayEntry } from "../lib/timeline";
 
@@ -12,8 +14,8 @@ const ROWS_PER_COLUMN = 3;
 /** Every row reads the same: its time on the left, its length on the right; the icon and colour tell the kind. */
 const STATE_STYLE = {
   // Not shown: scheduled outages that are over are dropped from the card.
-  past: { icon: Icon.CheckCircle, color: Color.SecondaryText, note: "вже минуло" },
-  now: { icon: Icon.LightBulbOff, color: Color.Red, note: "триває зараз" },
+  past: { icon: Icon.CheckCircle, color: Color.SecondaryText, note: "over" },
+  now: { icon: Icon.LightBulbOff, color: Color.Red, note: "ongoing" },
   next: { icon: Icon.Circle, color: Color.Orange, note: undefined },
 } as const;
 
@@ -25,25 +27,25 @@ type Entry = DayEntry | ({ kind: "accident" } & Accident);
 
 const startOf = (e: Entry) => (e.kind === "note" ? Infinity : e.start.getTime());
 
-function accidentTooltip(a: Accident): string {
+function accidentTooltip(a: Accident, t: Messages): string {
   return [
-    `${accidentKind(a).label} з ${formatKyivTime(a.start)}`,
-    a.plannedEnd && `орієнтовно до ${formatKyivTime(a.plannedEnd)}`,
+    t.since(t.kinds[accidentKind(a).id], formatKyivTime(a.start)),
+    a.plannedEnd && t.expectedUntil(formatKyivTime(a.plannedEnd)),
     a.comment,
   ]
     .filter(Boolean)
     .join(", ");
 }
 
-function entryItem(e: Entry, id: string, group: string, actions: ReactElement): ReactElement {
+function entryItem(e: Entry, id: string, group: string, actions: ReactElement, t: Messages): ReactElement {
   if (e.kind === "note") {
     return <Widget.List.Item key={id} id={id} title={e.text} icon={Icon.Minus} actions={actions} />;
   }
 
   if (e.kind === "accident") {
-    const tooltip = accidentTooltip(e);
+    const tooltip = accidentTooltip(e, t);
     const until = e.plannedEnd ? `–~${formatKyivTime(e.plannedEnd)}` : "";
-    const length = e.plannedEnd ? `~${formatDuration(e.plannedEnd.getTime() - e.start.getTime())}` : "триває";
+    const length = e.plannedEnd ? `~${formatDuration(e.plannedEnd.getTime() - e.start.getTime(), t)}` : t.lasting;
     return (
       <Widget.List.Item
         key={id}
@@ -58,10 +60,8 @@ function entryItem(e: Entry, id: string, group: string, actions: ReactElement): 
 
   const style = STATE_STYLE[e.state];
   const span = `${formatKyivTime(e.start)}–${formatKyivTime(e.end)}`;
-  const length = formatDuration(e.end.getTime() - e.start.getTime());
-  const tooltip = [`Планове відключення за графіком, група ${group}: ${span}, ${length}`, style.note]
-    .filter(Boolean)
-    .join(", ");
+  const length = formatDuration(e.end.getTime() - e.start.getTime(), t);
+  const tooltip = [t.scheduledOutage(group, span, length), style.note && t[style.note]].filter(Boolean).join(", ");
   return (
     <Widget.List.Item
       key={id}
@@ -76,6 +76,7 @@ function entryItem(e: Entry, id: string, group: string, actions: ReactElement): 
 
 export default function OutageSchedule() {
   const { group: preference } = getPreferenceValues<Preferences.Widgets.OutageSchedule>();
+  const t = strings();
   const schedules = useWidgetSchedules();
   const selection = useWidgetSelection(preference);
   const ids = selection.data?.saved?.ids;
@@ -113,7 +114,7 @@ export default function OutageSchedule() {
           </ActionPanel>
         }
       >
-        <Widget.EmptyState title="Вкажіть адресу" subtitle="Група визначиться за нею в Set My Address" />
+        <Widget.EmptyState title={t.setAddressTitle} subtitle={t.setAddressSubtitle} />
       </Widget.List>
     );
   }
@@ -121,10 +122,7 @@ export default function OutageSchedule() {
   if (!data) {
     return (
       <Widget.List isLoading={isLoading} layout={Widget.List.Layout.Rows} actions={actions}>
-        <Widget.EmptyState
-          title={error ? "Не вдалося завантажити графік" : "Завантаження графіка…"}
-          subtitle={error ? "Спробую пізніше" : undefined}
-        />
+        <Widget.EmptyState title={error ? t.loadFailed : t.loading} subtitle={error ? t.retryLater : undefined} />
       </Widget.List>
     );
   }
@@ -141,11 +139,11 @@ export default function OutageSchedule() {
             value:
               accident.plannedEnd && accident.plannedEnd > now
                 ? formatCountdown(accident.plannedEnd.getTime() - now.getTime())
-                : "аварія",
+                : t.outageOngoing,
             color: accidentColor(accident),
           },
           icon: { source: Icon.Warning, tintColor: accidentColor(accident) },
-          tooltip: accidentTooltip(accident),
+          tooltip: accidentTooltip(accident, t),
         },
       ]
     : changeAt
@@ -156,7 +154,7 @@ export default function OutageSchedule() {
               color: status.state === "off" ? Color.Red : Color.Green,
             },
             icon: { source: Icon.Clock, tintColor: status.state === "off" ? Color.Red : Color.Green },
-            tooltip: `${status.state === "off" ? "До ввімкнення" : "До вимкнення"} о ${formatKyivTime(changeAt)}`,
+            tooltip: (status.state === "off" ? t.untilOn : t.untilOff)(formatKyivTime(changeAt)),
           },
         ]
       : [];
@@ -174,12 +172,12 @@ export default function OutageSchedule() {
       <Widget.List.Item
         key={col.date}
         id={col.date}
-        title={col.date === today ? "Сьогодні" : "Завтра"}
+        title={col.date === today ? t.today : t.tomorrow}
         icon={Icon.Calendar}
         accessories={i === 0 ? countdown : []}
         actions={actions}
       />,
-      ...entries.map((e, j) => entryItem(e, `${col.date}-${j}`, group, actions)),
+      ...entries.map((e, j) => entryItem(e, `${col.date}-${j}`, group, actions, t)),
     ];
     // Fill the rest of the day's last column so the next day starts a new one.
     const pad = (ROWS_PER_COLUMN - (rows.length % ROWS_PER_COLUMN)) % ROWS_PER_COLUMN;

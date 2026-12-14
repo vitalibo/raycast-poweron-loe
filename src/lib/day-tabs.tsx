@@ -1,6 +1,7 @@
 import { Action, Icon } from "@raycast/api";
 import { useState } from "react";
 import type { DaySchedule } from "./schedule";
+import { strings } from "./strings";
 import { formatWeekdayDate, kyivDate } from "./time";
 
 /**
@@ -13,7 +14,8 @@ export function useDayTabs(schedules: DaySchedule[] | undefined) {
   const today = kyivDate(now);
   const days = (schedules ?? []).filter((d) => d.date >= today).slice(0, 2);
   const day = days[Math.min(tab, days.length - 1)];
-  const title = day ? `${day.date === today ? "Сьогодні" : "Завтра"} · ${formatWeekdayDate(day.date)}` : undefined;
+  const t = strings();
+  const title = day ? `${day.date === today ? t.today : t.tomorrow} · ${formatWeekdayDate(day.date, t)}` : undefined;
   return { now, today, days, day, title, setTab };
 }
 

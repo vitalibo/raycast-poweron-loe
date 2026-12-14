@@ -12,6 +12,18 @@
   "license": "MIT",
   "preferences": [
     {
+      "name": "language",
+      "title": "Language",
+      "description": "Language of the widget and commands. Street and city names stay as LOE writes them.",
+      "type": "dropdown",
+      "required": false,
+      "default": "en",
+      "data": [
+        { "title": "English", "value": "en" },
+        { "title": "Українська", "value": "uk" }
+      ]
+    },
+    {
       "name": "group",
       "title": "Outage Group",
       "description": "Your group in the Lvivoblenergo schedule, or By Address to use the address set with Set My Address",

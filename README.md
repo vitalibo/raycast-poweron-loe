@@ -34,6 +34,8 @@ LOE publishes it.
 The **Outage Group** preference is **By Address** by default. Pick a group (1.1–6.2) there instead to follow it
 without an address; current outages are then not checked.
 
+The **Language** preference switches the widget and commands between English (default) and Ukrainian.
+
 ## Data
 
 - Schedules: `api.loe.lviv.ua` (the hourly schedule published on poweron.loe.lviv.ua).

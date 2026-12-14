@@ -24,35 +24,50 @@ export interface Accident {
   comment?: string;
 }
 
+export type AccidentKindId =
+  | "emergency-schedule"
+  | "hourly-schedule"
+  | "special-emergency-schedule"
+  | "planned"
+  | "switching"
+  | "possible-emergency"
+  | "emergency";
+
 interface AccidentKind {
-  /** As poweron.loe.lviv.ua words it, e.g. "Аварійне вимкнення". */
-  label: string;
+  /** What the site calls it; see `kinds` in i18n.ts for the wording. */
+  id: AccidentKindId;
   /** Emergencies are shown in red; planned work and switching in orange. */
   emergency: boolean;
   /** Already on the card as the hourly schedule, so not listed again. */
   isHourlySchedule: boolean;
 }
 
+const kind = (id: AccidentKindId, emergency: boolean): AccidentKind => ({
+  id,
+  emergency,
+  isHourlySchedule: id === "hourly-schedule",
+});
+
 /** How the site labels an outage: by `switchSubReason` when it's set, otherwise by `typeOff`. */
 export function accidentKind(a: Pick<Accident, "typeOff" | "switchSubReason">): AccidentKind {
   switch (a.switchSubReason ?? 0) {
     case 1:
-      return { label: "Графік аварійних відключень", emergency: true, isHourlySchedule: false };
+      return kind("emergency-schedule", true);
     case 2:
-      return { label: "Графік погодинних відключень", emergency: false, isHourlySchedule: true };
+      return kind("hourly-schedule", false);
     case 3:
-      return { label: "Спеціальний графік аварійних відключень", emergency: true, isHourlySchedule: false };
+      return kind("special-emergency-schedule", true);
   }
   switch (a.typeOff) {
     case 0:
-      return { label: "Планове вимкнення", emergency: false, isHourlySchedule: false };
+      return kind("planned", false);
     case 2:
-      return { label: "Оперативні перемикання", emergency: false, isHourlySchedule: false };
+      return kind("switching", false);
     case 30:
-      return { label: "Можливе аварійне вимкнення", emergency: true, isHourlySchedule: false };
+      return kind("possible-emergency", true);
     default:
       // 1, and anything the site doesn't know yet, read as an emergency to be safe.
-      return { label: "Аварійне вимкнення", emergency: true, isHourlySchedule: false };
+      return kind("emergency", true);
   }
 }
 

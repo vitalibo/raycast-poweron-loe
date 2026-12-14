@@ -1,3 +1,4 @@
+import type { Messages } from "./i18n";
 /** Schedules are published in Kyiv time regardless of the Mac's time zone. */
 const TIME_ZONE = "Europe/Kyiv";
 
@@ -47,26 +48,24 @@ export function formatKyivTime(at: Date): string {
   return `${String(p.h).padStart(2, "0")}:${String(p.min).padStart(2, "0")}`;
 }
 
-const WEEKDAYS = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
-
 /** "2026-12-31", 1 → "2027-01-01". */
 export function addDays(date: string, n: number): string {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
-/** "2026-12-14" → "пн 14.12". */
-export function formatWeekdayDate(date: string): string {
+/** "2026-12-14" → "пн 14.12" / "Mon 14.12". */
+export function formatWeekdayDate(date: string, t: Pick<Messages, "weekdays">): string {
   const [y, m, d] = date.split("-").map(Number);
-  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${formatShortDate(date)}`;
+  return `${t.weekdays[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${formatShortDate(date)}`;
 }
 
-/** 12_600_000 → "3 год 30 хв". */
-export function formatDuration(ms: number): string {
+/** 12_600_000 → "3 год 30 хв" / "3h 30m". */
+export function formatDuration(ms: number, t: Pick<Messages, "hours" | "minutes">): string {
   const total = Math.round(ms / 60_000);
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return [h && `${h} год`, m && `${m} хв`].filter(Boolean).join(" ") || "0 хв";
+  return [h && t.hours(h), m && t.minutes(m)].filter(Boolean).join(" ") || t.minutes(0);
 }
 
 /** Time left as "H:MM", rounded up to the minute: 5_000_000 → "1:24". */

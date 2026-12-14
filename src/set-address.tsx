@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { accidentKind, accidentsForBuilding, fetchStreetAccidents } from "./lib/accidents";
 import { fetchBuildings, fetchCities, fetchOtgs, fetchStreets, type Place } from "./lib/address";
 import { BY_ADDRESS, loadSavedGroup, saveGroup } from "./lib/group";
+import { strings } from "./lib/strings";
 import { formatKyivTime } from "./lib/time";
 
 /** Picked first when nothing is saved yet. */
@@ -51,6 +52,7 @@ function PlaceDropdown(props: {
 
 export default function SetAddress() {
   const { group: preference } = getPreferenceValues<Preferences.SetAddress>();
+  const t = strings();
   const saved = usePromise(loadSavedGroup, []);
   const [otg, setOtg] = useState(NONE);
   const [city, setCity] = useState(NONE);
@@ -106,20 +108,23 @@ export default function SetAddress() {
   const accidentText =
     mine === undefined
       ? accidents.isLoading
-        ? "Перевіряю…"
+        ? t.checking
         : ""
       : mine.length === 0
-        ? "Зараз відключень немає"
+        ? t.noOutagesNow
         : mine
-            .map(
-              (a) =>
-                `${accidentKind(a).label} з ${formatKyivTime(a.start)}${a.plannedEnd ? ` до ~${formatKyivTime(a.plannedEnd)}` : ""}`,
+            .map((a) =>
+              t.accidentSpan(
+                t.kinds[accidentKind(a).id],
+                formatKyivTime(a.start),
+                a.plannedEnd && formatKyivTime(a.plannedEnd),
+              ),
             )
             .join("; ");
 
   async function submit() {
     if (!chosen || !group) {
-      await showToast({ style: Toast.Style.Failure, title: "Оберіть будинок" });
+      await showToast({ style: Toast.Style.Failure, title: t.pickBuilding });
       return;
     }
     const address = [nameOf(cities.data, city), nameOf(streets.data, street), chosen.name].join(", ");
@@ -128,12 +133,12 @@ export default function SetAddress() {
       ids: { otgId: Number(otg), cityId: Number(city), streetId: Number(street), building: chosen.name },
     });
     if (preference === BY_ADDRESS) {
-      await showToast({ style: Toast.Style.Success, title: `Збережено: група ${group}`, message: address });
+      await showToast({ style: Toast.Style.Success, title: t.saved(group), message: address });
     } else {
       await showToast({
         style: Toast.Style.Success,
-        title: `Збережено: група ${group}`,
-        message: "Щоб віджет її використовував, оберіть «By Address» в налаштуваннях",
+        title: t.saved(group),
+        message: t.chooseByAddress,
         primaryAction: { title: "Open Preferences", onAction: () => openExtensionPreferences() },
       });
     }
@@ -143,7 +148,7 @@ export default function SetAddress() {
   return (
     <Form
       isLoading={saved.isLoading || otgs.isLoading}
-      navigationTitle="Моя адреса"
+      navigationTitle={t.myAddress}
       actions={
         <ActionPanel>
           <Action.SubmitForm title="Save Address" icon={Icon.House} onSubmit={submit} />
@@ -152,8 +157,8 @@ export default function SetAddress() {
     >
       <PlaceDropdown
         id="otg"
-        title="Громада"
-        placeholder="Пошук громади"
+        title={t.otg}
+        placeholder={t.otgSearch}
         places={otgs.data}
         isLoading={otgs.isLoading}
         value={otg}
@@ -161,8 +166,8 @@ export default function SetAddress() {
       />
       <PlaceDropdown
         id="city"
-        title="Населений пункт"
-        placeholder="Пошук населеного пункту"
+        title={t.city}
+        placeholder={t.citySearch}
         places={cities.data}
         isLoading={cities.isLoading}
         value={city}
@@ -170,8 +175,8 @@ export default function SetAddress() {
       />
       <PlaceDropdown
         id="street"
-        title="Вулиця"
-        placeholder="Пошук вулиці"
+        title={t.street}
+        placeholder={t.streetSearch}
         places={streets.data}
         isLoading={streets.isLoading}
         value={street}
@@ -179,8 +184,8 @@ export default function SetAddress() {
       />
       <Form.Dropdown
         id="building"
-        title="Будинок"
-        placeholder="Номер будинку"
+        title={t.building}
+        placeholder={t.buildingSearch}
         value={building}
         onChange={setBuilding}
         isLoading={buildings.isLoading}
@@ -191,15 +196,15 @@ export default function SetAddress() {
         ))}
       </Form.Dropdown>
       {chosen && chosen.groups.length > 1 && (
-        <Form.Dropdown id="group" title="Група" value={group} onChange={setGroup}>
+        <Form.Dropdown id="group" title={t.group} value={group} onChange={setGroup}>
           {chosen.groups.map((g) => (
             <Form.Dropdown.Item key={g} value={g} title={g} />
           ))}
         </Form.Dropdown>
       )}
       <Form.Separator />
-      <Form.Description title="Група" text={chosen ? chosen.groups.join(", ") : "—"} />
-      {chosen && <Form.Description title="Відключення зараз" text={accidentText || "—"} />}
+      <Form.Description title={t.group} text={chosen ? chosen.groups.join(", ") : "—"} />
+      {chosen && <Form.Description title={t.outagesNow} text={accidentText || "—"} />}
     </Form>
   );
 }
