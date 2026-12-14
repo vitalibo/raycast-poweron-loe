@@ -7,7 +7,6 @@ import {
   addDays,
   formatCountdown,
   formatDuration,
-  formatWeekdayDate,
   kyivDate,
   kyivToDate,
   nextMinute,
@@ -92,7 +91,7 @@ describe("dayColumns", () => {
   });
 });
 
-describe("formatDuration / formatWeekdayDate / addDays", () => {
+describe("formatDuration / addDays", () => {
   it("formats countdowns as H:MM, rounding up to the minute", () => {
     expect(formatCountdown(5_000_000)).toBe("1:24");
     expect(formatCountdown(45 * 60_000)).toBe("0:45");
@@ -105,9 +104,7 @@ describe("formatDuration / formatWeekdayDate / addDays", () => {
     expect(nextMinute(new Date("2026-12-14T06:00:00Z")).toISOString()).toBe("2026-12-14T06:01:00.000Z");
   });
 
-  it("formats weekday dates and crosses year ends", () => {
-    expect(formatWeekdayDate("2026-12-14", messagesFor("uk"))).toBe("пн 14.12");
-    expect(formatWeekdayDate("2026-12-14", messagesFor("en"))).toBe("Mon 14.12");
+  it("adds days across year ends", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
   });
 

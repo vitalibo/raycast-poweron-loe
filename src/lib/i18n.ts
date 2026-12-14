@@ -6,7 +6,6 @@ export type Lang = "uk" | "en";
 const uk = {
   today: "Сьогодні",
   tomorrow: "Завтра",
-  weekdays: ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
   hours: (h: number) => `${h} год`,
   minutes: (m: number) => `${m} хв`,
 
@@ -31,10 +30,8 @@ const uk = {
   scheduleFor: (date: string) => `Графік на ${date}`,
   noImage: "LOE не опублікувало картинку для цього дня.",
   notPublished: "Графік ще не опубліковано.",
-  scheduleTitle: "Графік відключень",
 
   // My Address
-  myAddress: "Моя адреса",
   otg: "Громада",
   otgSearch: "Пошук громади",
   city: "Населений пункт",
@@ -73,7 +70,6 @@ export type Messages = typeof uk;
 const en: Messages = {
   today: "Today",
   tomorrow: "Tomorrow",
-  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   hours: (h) => `${h}h`,
   minutes: (m) => `${m}m`,
 
@@ -95,9 +91,7 @@ const en: Messages = {
   scheduleFor: (date) => `Schedule for ${date}`,
   noImage: "LOE hasn't published a picture for this day.",
   notPublished: "The schedule isn't published yet.",
-  scheduleTitle: "Outage Schedule",
 
-  myAddress: "My Address",
   otg: "Community",
   otgSearch: "Search communities",
   city: "City or village",

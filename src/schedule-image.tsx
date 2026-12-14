@@ -26,7 +26,6 @@ export default function ScheduleImage() {
   return (
     <Detail
       isLoading={isLoading}
-      navigationTitle={tabs.title ?? t.scheduleTitle}
       markdown={markdown}
       actions={
         <ActionPanel>

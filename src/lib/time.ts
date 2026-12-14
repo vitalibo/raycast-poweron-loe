@@ -54,12 +54,6 @@ export function addDays(date: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
-/** "2026-12-14" → "пн 14.12" / "Mon 14.12". */
-export function formatWeekdayDate(date: string, t: Pick<Messages, "weekdays">): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${t.weekdays[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${formatShortDate(date)}`;
-}
-
 /** 12_600_000 → "3 год 30 хв" / "3h 30m". */
 export function formatDuration(ms: number, t: Pick<Messages, "hours" | "minutes">): string {
   const total = Math.round(ms / 60_000);
@@ -77,10 +71,4 @@ export function formatCountdown(ms: number): string {
 /** The start of the next minute after `at`. */
 export function nextMinute(at: Date): Date {
   return new Date(Math.floor(at.getTime() / 60_000) * 60_000 + 60_000);
-}
-
-/** "YYYY-MM-DD" → "DD.MM". */
-function formatShortDate(date: string): string {
-  const [, m, d] = date.split("-");
-  return `${d}.${m}`;
 }

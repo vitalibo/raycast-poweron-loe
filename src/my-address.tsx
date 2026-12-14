@@ -163,7 +163,6 @@ export default function MyAddress() {
   return (
     <Form
       isLoading={saved.isLoading || otgs.isLoading}
-      navigationTitle={t.myAddress}
       actions={
         <ActionPanel>
           <Action.SubmitForm title="Save Address" icon={Icon.House} onSubmit={submit} />

@@ -1,8 +1,7 @@
 import { Action, Icon } from "@raycast/api";
 import { useState } from "react";
 import type { DaySchedule } from "./schedule";
-import { strings } from "./strings";
-import { formatWeekdayDate, kyivDate } from "./time";
+import { kyivDate } from "./time";
 
 /**
  * Raycast has no tabs, so a detail view shows one day at a time: today or tomorrow, switched with Enter (the other
@@ -14,9 +13,7 @@ export function useDayTabs(schedules: DaySchedule[] | undefined) {
   const today = kyivDate(now);
   const days = (schedules ?? []).filter((d) => d.date >= today).slice(0, 2);
   const day = days[Math.min(tab, days.length - 1)];
-  const t = strings();
-  const title = day ? `${day.date === today ? t.today : t.tomorrow} · ${formatWeekdayDate(day.date, t)}` : undefined;
-  return { now, today, days, day, title, setTab };
+  return { now, today, days, day, setTab };
 }
 
 export function DayTabActions({ tabs }: { tabs: ReturnType<typeof useDayTabs> }) {
